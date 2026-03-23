@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SchoolDay — Privacy Command Center (DAEP v2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS — SchoolDay Brand Guide (May 2025)
+   ============================================================ */
+:root {
+  /* Primary */
+  --royal-blue: #4D4DE6;
+  --royal-blue-hover: #4040cc;
+  --christine: #EA6A09;
+  --jaffa: #F5842E;
+  /* Shades */
+  --ebony: #0E1A25;
+  --rhino: #2C3060;
+  --lavender-gray: #C4C6D7;
+  --periwinkle: #D4D5EB;
+  --selago: #F1F3FA;
+  --titan-white: #FAFAFF;
+  /* Semantic */
+  --danger: #be123c;
+  --success: #16a34a;
+  --success-bg: #dcfce7;
+  --warning: #d97706;
+  --warning-bg: #fef3c7;
+  --danger-bg: #ffe4e6;
+  /* Gradients */
+  --gradient-blue: linear-gradient(228deg, #7679EC 0%, #096BB5 95%);
+  --gradient-orange: linear-gradient(228deg, #F5842E 18.87%, #DB6207 70.53%);
+  /* Layout */
+  --sidebar-w: 260px;
+  --topnav-h: 56px;
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(14,26,37,0.06);
+  --shadow-md: 0 4px 16px rgba(14,26,37,0.08);
+  --shadow-lg: 0 8px 32px rgba(14,26,37,0.12);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Roboto', system-ui, sans-serif;
+  background: var(--titan-white);
+  color: var(--ebony);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6 { font-family: 'Poppins', sans-serif; font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.25rem; }
+h4 { font-size: 1.125rem; }
+a { color: var(--royal-blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { cursor: pointer; font-family: inherit; border: none; }
+input, select, textarea { font-family: inherit; font-size: 0.9375rem; }
+:focus-visible { outline: 2px solid var(--royal-blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* Skip link */
+.skip-link { position: absolute; top: -40px; left: 0; background: var(--royal-blue); color: #fff; padding: 8px 16px; z-index: 9999; border-radius: 0 0 8px 0; }
+.skip-link:focus { top: 0; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w); background: var(--ebony); color: #fff;
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0;
+  z-index: 100; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.15) transparent;
+}
+.sidebar-logo { padding: 24px 20px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.sidebar-logo svg { width: 100%; height: auto; max-height: 90px; }
+.nav-group { padding: 12px 0 4px; }
+.nav-group-label {
+  font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;
+  padding: 0 20px; margin-bottom: 2px; display: flex; align-items: center; gap: 6px;
+}
+.nav-group-label .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 20px 8px 32px;
+  font-size: 0.875rem; color: rgba(255,255,255,0.65); cursor: pointer; transition: all 0.15s;
+  border-left: 3px solid transparent; text-decoration: none;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; text-decoration: none; }
+.nav-item.active { background: rgba(255,255,255,0.1); color: #fff; border-left-color: var(--royal-blue); font-weight: 500; }
+.nav-item svg { width: 18px; height: 18px; opacity: 0.7; flex-shrink: 0; }
+.nav-item.active svg { opacity: 1; }
+.nav-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 8px 20px; }
+.nav-item .badge-sm { background: var(--royal-blue); color: #fff; font-size: 0.6875rem; padding: 1px 6px; border-radius: 999px; margin-left: auto; }
+
+/* Top nav */
+.topnav {
+  position: fixed; top: 0; left: var(--sidebar-w); right: 0; height: var(--topnav-h);
+  background: #fff; border-bottom: 1px solid var(--periwinkle); display: flex;
+  align-items: center; justify-content: space-between; padding: 0 24px; z-index: 90;
+}
+.topnav-left { display: flex; align-items: center; gap: 12px; }
+.topnav-right { display: flex; align-items: center; gap: 16px; }
+.posture-badge {
+  display: flex; align-items: center; gap: 6px; background: var(--selago);
+  padding: 4px 12px; border-radius: 999px; font-size: 0.8125rem; font-weight: 500;
+}
+.posture-badge .dot-lg { width: 8px; height: 8px; border-radius: 50%; }
+.school-switcher {
+  position: relative; display: flex; align-items: center; gap: 6px;
+  background: var(--selago); padding: 6px 12px; border-radius: 999px;
+  font-size: 0.8125rem; cursor: pointer; font-weight: 500;
+}
+.demo-badge { background: var(--gradient-orange); color: #fff; font-size: 0.6875rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.5px; }
+.bell-btn { position: relative; background: none; padding: 4px; color: var(--rhino); }
+.bell-btn .bell-count { position: absolute; top: -2px; right: -4px; background: var(--danger); color: #fff; font-size: 0.625rem; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--royal-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; }
+
+/* Main content */
+.main {
+  margin-left: var(--sidebar-w); margin-top: var(--topnav-h); padding: 24px;
+  flex: 1; min-height: calc(100vh - var(--topnav-h));
+}
+.page { display: none; }
+.page.active { display: block; }
+.page-header { margin-bottom: 24px; }
+.page-header h1 { margin-bottom: 4px; }
+.page-header p { color: var(--rhino); font-size: 0.9375rem; }
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+/* Cards */
+.card { background: #fff; border: 1px solid var(--periwinkle); border-radius: 12px; padding: 20px; }
+.card-hover:hover { box-shadow: var(--shadow-md); }
+.card-sm { padding: 16px; }
+
+/* Stat cards */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card { text-align: center; }
+.stat-card .stat-value { font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 700; color: var(--royal-blue); }
+.stat-card .stat-label { font-size: 0.8125rem; color: var(--rhino); margin-top: 2px; }
+.stat-card .stat-sub { font-size: 0.75rem; color: var(--lavender-gray); }
+.stat-card.warning .stat-value { color: var(--warning); }
+.stat-card.danger .stat-value { color: var(--danger); }
+.stat-card.success .stat-value { color: var(--success); }
+
+/* Badges */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 500; }
+.badge-blue { background: rgba(77,77,230,0.1); color: var(--royal-blue); }
+.badge-green { background: var(--success-bg); color: var(--success); }
+.badge-yellow { background: var(--warning-bg); color: var(--warning); }
+.badge-red { background: var(--danger-bg); color: var(--danger); }
+.badge-gray { background: var(--selago); color: var(--rhino); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 20px; border-radius: 999px; font-size: 0.875rem; font-weight: 500;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--royal-blue); color: #fff; }
+.btn-primary:hover { background: var(--royal-blue-hover); }
+.btn-secondary { background: #fff; color: var(--ebony); border: 1px solid var(--periwinkle); }
+.btn-secondary:hover { background: var(--selago); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { padding: 5px 14px; font-size: 0.8125rem; }
+.btn-ghost { background: transparent; color: var(--rhino); }
+.btn-ghost:hover { background: var(--selago); }
+
+/* Tables */
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.data-table th { text-align: left; padding: 10px 12px; background: var(--selago); color: var(--rhino); font-weight: 500; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--periwinkle); }
+.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--selago); }
+.data-table tr:hover td { background: rgba(241,243,250,0.5); }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--periwinkle); margin-bottom: 20px; overflow-x: auto; }
+.tab {
+  padding: 10px 18px; font-size: 0.875rem; color: var(--rhino); cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -2px; white-space: nowrap;
+  transition: all 0.15s; background: none;
+}
+.tab:hover { color: var(--ebony); }
+.tab.active { color: var(--royal-blue); border-bottom-color: var(--royal-blue); font-weight: 500; }
+.tab .tab-count { background: var(--selago); color: var(--rhino); font-size: 0.6875rem; padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+.tab.active .tab-count { background: rgba(77,77,230,0.1); color: var(--royal-blue); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Search */
+.search-box { position: relative; }
+.search-box input { width: 100%; padding: 10px 16px 10px 40px; border: 1px solid var(--periwinkle); border-radius: 999px; font-size: 0.9375rem; background: #fff; }
+.search-box input:focus { border-color: var(--royal-blue); box-shadow: 0 0 0 3px rgba(77,77,230,0.1); }
+.search-box svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--lavender-gray); width: 18px; height: 18px; }
+.search-hero input { padding: 16px 20px 16px 48px; font-size: 1.125rem; border-radius: 12px; }
+.search-hero svg { left: 18px; width: 22px; height: 22px; }
+
+/* Grid layouts */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 1200px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 800px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+/* Progress bar */
+.progress-bar { height: 8px; background: var(--selago); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+.progress-fill.blue { background: var(--royal-blue); }
+.progress-fill.green { background: var(--success); }
+.progress-fill.orange { background: var(--jaffa); }
+
+/* Score gauge */
+.score-gauge { display: flex; flex-direction: column; align-items: center; }
+.score-ring { position: relative; width: 140px; height: 140px; }
+.score-ring svg { transform: rotate(-90deg); }
+.score-ring .score-value { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.score-ring .score-number { font-family: 'Poppins', sans-serif; font-size: 2.5rem; font-weight: 700; }
+.score-ring .score-label { font-size: 0.75rem; color: var(--rhino); }
+
+/* Action items */
+.action-list { display: flex; flex-direction: column; gap: 8px; }
+.action-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border: 1px solid var(--periwinkle); border-radius: 10px; cursor: pointer; transition: all 0.15s; }
+.action-item:hover { box-shadow: var(--shadow-sm); border-color: var(--royal-blue); }
+.action-item .action-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1rem; }
+.action-item .action-text { flex: 1; }
+.action-item .action-title { font-weight: 500; font-size: 0.875rem; }
+.action-item .action-desc { font-size: 0.75rem; color: var(--rhino); }
+.action-item .action-arrow { color: var(--lavender-gray); }
+
+/* Risk tier cards */
+.risk-card { border-left: 4px solid; }
+.risk-card.high { border-left-color: var(--danger); }
+.risk-card.medium { border-left-color: var(--warning); }
+.risk-card.low { border-left-color: var(--success); }
+
+/* Vendor cards */
+.vendor-card { display: flex; align-items: center; gap: 12px; padding: 16px; }
+.vendor-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; color: #fff; flex-shrink: 0; }
+
+/* Modal */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(14,26,37,0.5); z-index: 200; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: #fff; border-radius: 16px; padding: 24px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+.modal h2 { margin-bottom: 16px; }
+
+/* Toast */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--ebony); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 0.875rem; z-index: 300; transform: translateY(100px); opacity: 0; transition: all 0.3s; box-shadow: var(--shadow-lg); }
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* Sparkline (CSS-only approximation) */
+.sparkline { display: flex; align-items: flex-end; gap: 2px; height: 32px; }
+.sparkline .bar { width: 4px; border-radius: 2px; background: var(--royal-blue); opacity: 0.6; transition: opacity 0.15s; }
+.sparkline .bar:hover { opacity: 1; }
+
+/* Timeline */
+.timeline { position: relative; padding-left: 24px; }
+.timeline::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: var(--periwinkle); }
+.timeline-item { position: relative; padding-bottom: 16px; }
+.timeline-item::before { content: ''; position: absolute; left: -20px; top: 4px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--royal-blue); background: #fff; }
+.timeline-item.success::before { background: var(--success); border-color: var(--success); }
+.timeline-item.warning::before { background: var(--warning); border-color: var(--warning); }
+.timeline-item.danger::before { background: var(--danger); border-color: var(--danger); }
+.timeline-date { font-size: 0.75rem; color: var(--lavender-gray); }
+.timeline-text { font-size: 0.875rem; }
+
+/* Checklist */
+.checklist { list-style: none; }
+.checklist li { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; font-size: 0.875rem; }
+.checklist .check-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; margin-top: 1px; }
+.checklist .check-done { background: var(--success-bg); color: var(--success); }
+.checklist .check-pending { background: var(--selago); color: var(--lavender-gray); border: 1px solid var(--periwinkle); }
+.checklist .check-active { background: rgba(77,77,230,0.1); color: var(--royal-blue); border: 1px solid var(--royal-blue); }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 48px 24px; }
+.empty-state svg { width: 64px; height: 64px; color: var(--lavender-gray); margin-bottom: 16px; }
+.empty-state h3 { margin-bottom: 8px; color: var(--rhino); }
+.empty-state p { color: var(--lavender-gray); margin-bottom: 16px; font-size: 0.9375rem; }
+
+/* Consent bar */
+.consent-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--selago); }
+.consent-row .consent-vendor { flex: 1; font-weight: 500; }
+.consent-bar-wrap { width: 200px; }
+.consent-percent { font-size: 0.8125rem; font-weight: 500; margin-bottom: 2px; }
+
+/* Category tile */
+.cat-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; cursor: pointer; text-align: center; }
+.cat-tile:hover { background: var(--selago); }
+.cat-tile .cat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+.cat-tile .cat-name { font-weight: 500; font-size: 0.875rem; }
+.cat-tile .cat-count { font-size: 0.75rem; color: var(--rhino); }
+
+/* Metric row */
+.metric-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--selago); }
+.metric-row:last-child { border-bottom: none; }
+.metric-label { font-size: 0.875rem; color: var(--rhino); }
+.metric-value { font-weight: 500; }
+
+/* Phase card for dashboard */
+.phase-card { border-top: 3px solid; padding: 20px; }
+.phase-card .phase-name { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+
+/* Toggle */
+.toggle { position: relative; width: 40px; height: 22px; border-radius: 999px; background: var(--lavender-gray); cursor: pointer; transition: background 0.2s; }
+.toggle.on { background: var(--success); }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.2s; box-shadow: var(--shadow-sm); }
+.toggle.on::after { transform: translateX(18px); }
+
+/* Stamp badges (for registry) */
+.stamp { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 500; background: var(--selago); color: var(--rhino); border: 1px solid var(--periwinkle); }
+.stamp.verified { background: rgba(22,163,74,0.08); color: var(--success); border-color: rgba(22,163,74,0.2); }
+
+/* Responsive sidebar */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .topnav { left: 0; }
+  .main { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="app" id="app">
+
+<!-- ============================================================
+     SIDEBAR
+     ============================================================ -->
+<nav class="sidebar" role="navigation" aria-label="Main navigation">
+  <div class="sidebar-logo">
+    <svg viewBox="0 0 539 334" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M334.728 207.88C333.226 208.923 332.848 210.99 333.956 212.445C342.926 224.222 355.2 233.103 369.249 237.93C384.342 243.116 400.697 243.352 415.934 238.604C431.171 233.855 444.496 224.37 453.971 211.527C463.447 198.685 468.578 183.154 468.619 167.195C468.661 151.235 463.61 135.678 454.201 122.786C444.793 109.895 431.517 100.341 416.305 95.5132C401.093 90.6858 384.738 90.8369 369.617 95.9445C355.544 100.698 343.224 109.515 334.192 121.246C333.077 122.695 333.444 124.765 334.941 125.815C336.437 126.865 338.495 126.498 339.617 125.054C347.835 114.474 358.998 106.52 371.736 102.217C385.522 97.56 400.433 97.4222 414.303 101.823C428.172 106.225 440.276 114.936 448.854 126.689C457.432 138.443 462.037 152.627 461.999 167.177C461.961 181.728 457.283 195.888 448.644 207.597C440.005 219.306 427.856 227.954 413.964 232.283C400.072 236.612 385.161 236.397 371.4 231.669C358.684 227.3 347.563 219.288 339.4 208.665C338.286 207.216 336.23 206.838 334.728 207.88Z" fill="#F5842E"/>
+      <path d="M287.588 138.628H295.501V180.28C295.501 182.199 295.789 183.422 296.364 183.949C296.94 184.477 297.659 184.74 298.523 184.74C299.482 184.74 300.369 184.645 301.184 184.453C302.048 184.261 302.791 184.021 303.414 183.733L304.565 189.992C303.414 190.472 302.048 190.879 300.465 191.215C298.882 191.551 297.467 191.719 296.221 191.719C293.535 191.719 291.425 190.975 289.89 189.488C288.355 187.954 287.588 185.844 287.588 183.158V138.628Z" fill="#FAFAFF"/>
+      <path d="M261.146 191.862C258.172 191.862 255.511 191.359 253.161 190.352C250.811 189.297 248.772 187.858 247.046 186.035C245.367 184.213 244.072 182.151 243.161 179.849C242.25 177.499 241.794 175.005 241.794 172.367C241.794 169.729 242.25 167.235 243.161 164.885C244.072 162.535 245.367 160.473 247.046 158.699C248.772 156.876 250.811 155.461 253.161 154.454C255.559 153.399 258.22 152.872 261.146 152.872C264.071 152.872 266.709 153.399 269.059 154.454C271.457 155.461 273.495 156.876 275.174 158.699C276.901 160.473 278.219 162.535 279.131 164.885C280.042 167.235 280.497 169.729 280.497 172.367C280.497 175.005 280.042 177.499 279.131 179.849C278.219 182.151 276.901 184.213 275.174 186.035C273.495 187.858 271.457 189.297 269.059 190.352C266.709 191.359 264.071 191.862 261.146 191.862ZM249.924 172.439C249.924 174.837 250.427 176.995 251.434 178.913C252.441 180.832 253.784 182.343 255.463 183.446C257.141 184.549 259.036 185.1 261.146 185.1C263.208 185.1 265.079 184.549 266.757 183.446C268.484 182.295 269.851 180.76 270.858 178.841C271.865 176.875 272.368 174.717 272.368 172.367C272.368 169.969 271.865 167.811 270.858 165.892C269.851 163.974 268.484 162.463 266.757 161.36C265.079 160.209 263.208 159.634 261.146 159.634C259.036 159.634 257.141 160.209 255.463 161.36C253.784 162.511 252.441 164.046 251.434 165.964C250.427 167.835 249.924 169.993 249.924 172.439Z" fill="#FAFAFF"/>
+      <path d="M217.87 191.862C214.897 191.862 212.235 191.359 209.885 190.352C207.535 189.297 205.497 187.858 203.77 186.035C202.092 184.213 200.797 182.151 199.885 179.849C198.974 177.499 198.519 175.005 198.519 172.367C198.519 169.729 198.974 167.235 199.885 164.885C200.797 162.535 202.092 160.473 203.77 158.699C205.497 156.876 207.535 155.461 209.885 154.454C212.283 153.399 214.945 152.872 217.87 152.872C220.796 152.872 223.433 153.399 225.783 154.454C228.181 155.461 230.22 156.876 231.898 158.699C233.625 160.473 234.944 162.535 235.855 164.885C236.766 167.235 237.222 169.729 237.222 172.367C237.222 175.005 236.766 177.499 235.855 179.849C234.944 182.151 233.625 184.213 231.898 186.035C230.22 187.858 228.181 189.297 225.783 190.352C223.433 191.359 220.796 191.862 217.87 191.862ZM206.648 172.439C206.648 174.837 207.151 176.995 208.158 178.913C209.165 180.832 210.508 182.343 212.187 183.446C213.865 184.549 215.76 185.1 217.87 185.1C219.932 185.1 221.803 184.549 223.481 183.446C225.208 182.295 226.575 180.76 227.582 178.841C228.589 176.875 229.093 174.717 229.093 172.367C229.093 169.969 228.589 167.811 227.582 165.892C226.575 163.974 225.208 162.463 223.481 161.36C221.803 160.209 219.932 159.634 217.87 159.634C215.76 159.634 213.865 160.209 212.187 161.36C210.508 162.511 209.165 164.046 208.158 165.964C207.151 167.835 206.648 169.993 206.648 172.439Z" fill="#FAFAFF"/>
+      <path d="M191.779 191.143H183.866V170.065C183.866 166.66 183.243 164.118 181.996 162.439C180.749 160.761 178.998 159.922 176.744 159.922C175.353 159.922 173.915 160.305 172.428 161.073C170.941 161.84 169.622 162.895 168.471 164.238C167.32 165.533 166.481 167.044 165.953 168.77V191.143H158.04V138.628H165.953V161.073C167.392 158.531 169.358 156.54 171.852 155.102C174.346 153.615 177.032 152.872 179.909 152.872C182.259 152.872 184.202 153.279 185.736 154.095C187.271 154.91 188.47 156.037 189.333 157.476C190.245 158.866 190.868 160.497 191.204 162.367C191.587 164.19 191.779 166.132 191.779 168.195V191.143Z" fill="#FAFAFF"/>
+      <path d="M134.905 191.862C131.98 191.862 129.318 191.359 126.92 190.352C124.57 189.297 122.532 187.858 120.805 186.035C119.079 184.213 117.736 182.127 116.777 179.777C115.865 177.427 115.41 174.933 115.41 172.295C115.41 168.746 116.201 165.509 117.784 162.583C119.414 159.658 121.668 157.308 124.546 155.533C127.471 153.759 130.924 152.872 134.905 152.872C138.742 152.872 142.075 153.735 144.905 155.461C147.782 157.14 149.892 159.394 151.235 162.224L143.538 164.67C142.674 163.087 141.452 161.864 139.869 161.001C138.334 160.089 136.632 159.634 134.761 159.634C132.651 159.634 130.733 160.185 129.006 161.288C127.328 162.344 125.985 163.83 124.978 165.749C124.018 167.619 123.539 169.801 123.539 172.295C123.539 174.693 124.042 176.875 125.049 178.841C126.057 180.76 127.399 182.295 129.078 183.446C130.805 184.549 132.723 185.1 134.833 185.1C136.128 185.1 137.375 184.884 138.574 184.453C139.821 183.973 140.9 183.35 141.811 182.582C142.722 181.767 143.37 180.88 143.754 179.921L151.523 182.223C150.708 184.093 149.485 185.748 147.854 187.186C146.271 188.625 144.377 189.776 142.171 190.639C140.013 191.455 137.591 191.862 134.905 191.862Z" fill="#FAFAFF"/>
+      <path d="M105.099 152.08C104.619 151.553 103.924 151.001 103.013 150.426C102.102 149.802 101.022 149.227 99.7755 148.699C98.5286 148.172 97.1857 147.74 95.7469 147.404C94.3082 147.069 92.8214 146.901 91.2867 146.901C87.9296 146.901 85.4357 147.524 83.8051 148.771C82.1745 150.018 81.3592 151.745 81.3592 153.951C81.3592 155.581 81.8148 156.876 82.726 157.835C83.6372 158.747 85.0281 159.514 86.8985 160.137C88.7689 160.761 91.1189 161.432 93.9485 162.152C97.4015 162.967 100.399 163.95 102.941 165.101C105.483 166.204 107.425 167.691 108.768 169.561C110.111 171.432 110.782 173.902 110.782 176.971C110.782 179.561 110.303 181.791 109.343 183.661C108.384 185.532 107.041 187.066 105.315 188.265C103.588 189.416 101.598 190.28 99.3439 190.855C97.0898 191.383 94.6679 191.647 92.0781 191.647C89.5362 191.647 86.9944 191.383 84.4526 190.855C81.9587 190.328 79.5607 189.56 77.2587 188.553C75.0046 187.498 72.9184 186.227 71 184.74L74.6689 177.834C75.2923 178.458 76.1796 179.153 77.3306 179.921C78.5296 180.64 79.8964 181.335 81.4311 182.007C83.0138 182.678 84.7163 183.254 86.5388 183.733C88.4092 184.165 90.3036 184.381 92.2219 184.381C95.4352 184.381 97.8811 183.829 99.5597 182.726C101.286 181.575 102.149 179.945 102.149 177.834C102.149 176.108 101.598 174.741 100.495 173.734C99.3918 172.679 97.7852 171.791 95.675 171.072C93.5648 170.353 91.0469 169.633 88.1214 168.914C84.7643 168.003 81.9587 167.02 79.7046 165.964C77.4505 164.861 75.748 163.471 74.5969 161.792C73.4939 160.065 72.9423 157.883 72.9423 155.246C72.9423 151.888 73.7577 149.059 75.3883 146.757C77.0189 144.407 79.225 142.656 82.0066 141.505C84.8362 140.306 88.0015 139.707 91.5026 139.707C93.8046 139.707 95.9867 139.971 98.049 140.498C100.111 140.978 102.03 141.649 103.804 142.512C105.627 143.376 107.281 144.359 108.768 145.462L105.099 152.08Z" fill="#FAFAFF"/>
+      <path d="M403.991 198.481C404.854 198.673 405.646 198.84 406.365 198.984C407.132 199.128 407.78 199.2 408.307 199.2C409.219 199.2 409.962 198.96 410.538 198.481C411.161 198.049 411.761 197.234 412.336 196.035C412.912 194.884 413.511 193.253 414.134 191.143L399.243 153.447H409.243L419.386 181.287L428.306 153.447H437.515L421.688 198.625C421.113 200.303 420.225 201.814 419.026 203.157C417.875 204.548 416.413 205.627 414.638 206.394C412.912 207.209 410.969 207.617 408.811 207.617C408.044 207.617 407.276 207.545 406.509 207.401C405.742 207.305 404.902 207.113 403.991 206.826V198.481Z" fill="#F5842E"/>
+      <path d="M360.707 179.992C360.707 177.547 361.378 175.412 362.721 173.59C364.112 171.719 366.03 170.281 368.476 169.274C370.922 168.266 373.727 167.763 376.893 167.763C378.475 167.763 380.082 167.883 381.713 168.123C383.343 168.362 384.758 168.746 385.957 169.274V167.259C385.957 164.861 385.238 163.015 383.799 161.72C382.408 160.425 380.322 159.778 377.54 159.778C375.478 159.778 373.512 160.137 371.641 160.857C369.771 161.576 367.805 162.631 365.742 164.022L362.649 157.691C365.143 156.061 367.685 154.838 370.274 154.023C372.912 153.207 375.67 152.8 378.547 152.8C383.919 152.8 388.091 154.142 391.065 156.828C394.086 159.514 395.597 163.351 395.597 168.338V180.352C395.597 181.359 395.765 182.079 396.1 182.51C396.484 182.942 397.084 183.206 397.899 183.302V191.143C397.036 191.287 396.244 191.407 395.525 191.503C394.853 191.599 394.278 191.647 393.798 191.647C391.88 191.647 390.417 191.215 389.41 190.352C388.451 189.488 387.851 188.433 387.612 187.186L387.396 185.244C385.765 187.354 383.727 188.985 381.281 190.136C378.835 191.287 376.341 191.862 373.799 191.862C371.306 191.862 369.051 191.359 367.037 190.352C365.071 189.297 363.512 187.882 362.361 186.107C361.258 184.285 360.707 182.247 360.707 179.992ZM384.159 181.935C384.686 181.359 385.118 180.784 385.453 180.208C385.789 179.633 385.957 179.105 385.957 178.626V174.813C384.806 174.333 383.559 173.974 382.216 173.734C380.873 173.446 379.602 173.302 378.403 173.302C375.91 173.302 373.847 173.854 372.217 174.957C370.634 176.012 369.843 177.427 369.843 179.201C369.843 180.16 370.107 181.072 370.634 181.935C371.162 182.798 371.929 183.493 372.936 184.021C373.943 184.549 375.142 184.812 376.533 184.812C377.972 184.812 379.387 184.549 380.777 184.021C382.168 183.445 383.295 182.75 384.159 181.935Z" fill="#F5842E"/>
+      <path d="M313.228 191.143V140.066H331.788C337.352 140.066 342.004 141.217 345.744 143.519C349.485 145.774 352.291 148.843 354.161 152.728C356.032 156.564 356.967 160.833 356.967 165.533C356.967 170.712 355.936 175.22 353.873 179.057C351.811 182.894 348.886 185.867 345.097 187.978C341.356 190.088 336.92 191.143 331.788 191.143H313.228ZM346.967 165.533C346.967 162.224 346.368 159.322 345.169 156.828C343.97 154.286 342.243 152.32 339.989 150.929C337.735 149.49 335.002 148.771 331.788 148.771H323.156V182.438H331.788C335.049 182.438 337.807 181.719 340.061 180.28C342.315 178.793 344.018 176.779 345.169 174.237C346.368 171.648 346.967 168.746 346.967 165.533Z" fill="#F5842E"/>
+    </svg>
+  </div>
+
+  <!-- Home -->
+  <div class="nav-group">
+    <a class="nav-item active" data-route="/command-center" onclick="navigate('/command-center')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Command Center
+    </a>
+  </div>
+
+  <!-- DISCOVER -->
+  <div class="nav-group">
+    <div class="nav-group-label"><span class="dot" style="background:var(--royal-blue)"></span> Discover</div>
+    <a class="nav-item" data-route="/discover/registry" onclick="navigate('/discover/registry')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Vendor Registry
+    </a>
+    <a class="nav-item" data-route="/discover/apps" onclick="navigate('/discover/apps')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      App Discovery
+    </a>
+    <a class="nav-item" data-route="/discover/shadow" onclick="navigate('/discover/shadow')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Shadow IT
+    </a>
+  </div>
+
+  <!-- AUTHORIZE -->
+  <div class="nav-group">
+    <div class="nav-group-label"><span class="dot" style="background:var(--christine)"></span> Authorize</div>
+    <a class="nav-item" data-route="/authorize/agreements" onclick="navigate('/authorize/agreements')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Agreements & DPAs
+      <span class="badge-sm">156</span>
+    </a>
+    <a class="nav-item" data-route="/authorize/consent" onclick="navigate('/authorize/consent')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+      Consent Management
+    </a>
+    <a class="nav-item" data-route="/authorize/portfolio" onclick="navigate('/authorize/portfolio')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      App Portfolio
+      <span class="badge-sm">47</span>
+    </a>
+  </div>
+
+  <!-- ENFORCE -->
+  <div class="nav-group">
+    <div class="nav-group-label"><span class="dot" style="background:var(--ebony)"></span> Enforce</div>
+    <a class="nav-item" data-route="/enforce/overview" onclick="navigate('/enforce/overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Enforcement Overview
+    </a>
+    <a class="nav-item" data-route="/enforce/gateway" onclick="navigate('/enforce/gateway')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+      Gateway Health
+    </a>
+    <a class="nav-item" data-route="/enforce/sync" onclick="navigate('/enforce/sync')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Sync History
+    </a>
+  </div>
+
+  <!-- PROVE -->
+  <div class="nav-group">
+    <div class="nav-group-label"><span class="dot" style="background:var(--jaffa)"></span> Prove</div>
+    <a class="nav-item" data-route="/prove/dashboard" onclick="navigate('/prove/dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      Compliance Dashboard
+    </a>
+    <a class="nav-item" data-route="/prove/audit" onclick="navigate('/prove/audit')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Audit Trail
+    </a>
+    <a class="nav-item" data-route="/prove/incidents" onclick="navigate('/prove/incidents')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Incidents
+    </a>
+  </div>
+
+  <div class="nav-divider"></div>
+
+  <!-- SETTINGS -->
+  <div class="nav-group">
+    <div class="nav-group-label"><span class="dot" style="background:var(--lavender-gray)"></span> Settings</div>
+    <a class="nav-item" data-route="/settings/district" onclick="navigate('/settings/district')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      District Config
+    </a>
+    <a class="nav-item" data-route="/settings/schools" onclick="navigate('/settings/schools')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Schools
+    </a>
+    <a class="nav-item" data-route="/settings/users" onclick="navigate('/settings/users')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Users & Roles
+    </a>
+    <a class="nav-item" data-route="/settings/connections" onclick="navigate('/settings/connections')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      Data Connections
+    </a>
+    <a class="nav-item" data-route="/settings/notifications" onclick="navigate('/settings/notifications')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Notification Rules
+    </a>
+  </div>
+
+  <div class="nav-divider"></div>
+
+  <!-- TEACHER HUB -->
+  <div class="nav-group">
+    <a class="nav-item" data-route="/teacher-hub" onclick="navigate('/teacher-hub')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      Teacher Hub
+    </a>
+  </div>
+</nav>
+
+<!-- ============================================================
+     TOP NAV
+     ============================================================ -->
+<header class="topnav">
+  <div class="topnav-left">
+    <div class="posture-badge" title="Risk Posture Score">
+      <span class="dot-lg" style="background:var(--warning)"></span>
+      <strong>72</strong> / 100
+    </div>
+  </div>
+  <div class="topnav-right">
+    <div class="school-switcher" onclick="showToast('School switcher: All 12 schools selected')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      All Schools (12)
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <span class="demo-badge">DEMO</span>
+    <button class="bell-btn" onclick="showToast('5 unread notifications')" aria-label="Notifications">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="bell-count">5</span>
+    </button>
+    <div class="avatar" title="Jane Smith — District Admin">JS</div>
+  </div>
+</header>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main class="main" id="main-content">
+
+<!-- ======================== COMMAND CENTER ======================== -->
+<div class="page active" id="page-command-center">
+  <div class="page-header">
+    <h1>Command Center</h1>
+    <p>Greenfield Unified School District — Privacy Governance at a Glance</p>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px;align-items:start">
+    <!-- Left: Score + Trend -->
+    <div class="card" style="display:flex;gap:24px;align-items:center">
+      <div class="score-gauge">
+        <div class="score-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="60" fill="none" stroke="var(--selago)" stroke-width="12"/>
+            <circle cx="70" cy="70" r="60" fill="none" stroke="var(--warning)" stroke-width="12" stroke-dasharray="271" stroke-dashoffset="76" stroke-linecap="round"/>
+          </svg>
+          <div class="score-value">
+            <span class="score-number" style="color:var(--warning)">72</span>
+            <span class="score-label">Risk Posture</span>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="metric-row"><span class="metric-label">DPA Coverage</span><span class="metric-value" style="color:var(--danger)">19.5%</span></div>
+        <div class="metric-row"><span class="metric-label">Enforcement</span><span class="metric-value" style="color:var(--warning)">62%</span></div>
+        <div class="metric-row"><span class="metric-label">Consent</span><span class="metric-value" style="color:var(--warning)">89%</span></div>
+        <div class="metric-row"><span class="metric-label">Incidents</span><span class="metric-value" style="color:var(--success)">0 active</span></div>
+        <div class="metric-row"><span class="metric-label">Audit</span><span class="metric-value" style="color:var(--success)">100%</span></div>
+      </div>
+    </div>
+
+    <!-- Right: Attention Required -->
+    <div class="card">
+      <h3 style="margin-bottom:12px">Attention Required</h3>
+      <div class="action-list">
+        <div class="action-item" onclick="navigate('/authorize/agreements')">
+          <div class="action-icon" style="background:var(--danger-bg);color:var(--danger)">!</div>
+          <div class="action-text"><div class="action-title">42 vendors have no DPA</div><div class="action-desc">Active in your district without data privacy agreements</div></div>
+          <span class="action-arrow">&rsaquo;</span>
+        </div>
+        <div class="action-item" onclick="navigate('/authorize/agreements')">
+          <div class="action-icon" style="background:var(--warning-bg);color:var(--warning)">&#9201;</div>
+          <div class="action-text"><div class="action-title">3 DPAs expire in 30 days</div><div class="action-desc">Canvas, Duolingo, Scratch — initiate renewal</div></div>
+          <span class="action-arrow">&rsaquo;</span>
+        </div>
+        <div class="action-item" onclick="navigate('/discover/shadow')">
+          <div class="action-icon" style="background:rgba(77,77,230,0.1);color:var(--royal-blue)">&#128270;</div>
+          <div class="action-text"><div class="action-title">15 shadow apps need review</div><div class="action-desc">Discovered this week via SSO logs</div></div>
+          <span class="action-arrow">&rsaquo;</span>
+        </div>
+        <div class="action-item" onclick="navigate('/authorize/consent')">
+          <div class="action-icon" style="background:var(--warning-bg);color:var(--warning)">&#128101;</div>
+          <div class="action-text"><div class="action-title">4,950 consent forms pending</div><div class="action-desc">COPPA consent for BrightPath K-5 at 89%</div></div>
+          <span class="action-arrow">&rsaquo;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAEP Phase Cards -->
+  <div class="grid-4" style="margin-bottom:24px">
+    <div class="card phase-card" style="border-top-color:var(--royal-blue);cursor:pointer" onclick="navigate('/discover/registry')">
+      <div class="phase-name" style="color:var(--royal-blue)">Discover</div>
+      <div style="font-size:1.5rem;font-weight:700;font-family:'Poppins'">847</div>
+      <div style="font-size:0.8125rem;color:var(--rhino)">Apps tracked</div>
+      <div style="margin-top:8px;font-size:0.75rem;color:var(--warning)">+15 this week</div>
+    </div>
+    <div class="card phase-card" style="border-top-color:var(--christine);cursor:pointer" onclick="navigate('/authorize/agreements')">
+      <div class="phase-name" style="color:var(--christine)">Authorize</div>
+      <div style="font-size:1.5rem;font-weight:700;font-family:'Poppins'">156</div>
+      <div style="font-size:0.8125rem;color:var(--rhino)">Active DPAs</div>
+      <div style="margin-top:8px;font-size:0.75rem;color:var(--danger)">19.5% coverage</div>
+    </div>
+    <div class="card phase-card" style="border-top-color:var(--ebony);cursor:pointer" onclick="navigate('/enforce/overview')">
+      <div class="phase-name" style="color:var(--ebony)">Enforce</div>
+      <div style="font-size:1.5rem;font-weight:700;font-family:'Poppins'">25</div>
+      <div style="font-size:0.8125rem;color:var(--rhino)">Vendors protected</div>
+      <div style="margin-top:8px;font-size:0.75rem;color:var(--success)">14,203 records/hr</div>
+    </div>
+    <div class="card phase-card" style="border-top-color:var(--jaffa);cursor:pointer" onclick="navigate('/prove/dashboard')">
+      <div class="phase-name" style="color:var(--jaffa)">Prove</div>
+      <div style="font-size:1.5rem;font-weight:700;font-family:'Poppins'">100%</div>
+      <div style="font-size:0.8125rem;color:var(--rhino)">Audit coverage</div>
+      <div style="margin-top:8px;font-size:0.75rem;color:var(--success)">0 incidents</div>
+    </div>
+  </div>
+
+  <!-- Top Risks + Recent Activity -->
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="margin-bottom:12px">Top Risks</h3>
+      <table class="data-table">
+        <thead><tr><th>Vendor</th><th>Risk</th><th>Reason</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><strong>ChatGPT</strong></td><td><span class="badge badge-red">HIGH</span></td><td>No DPA, 2,100 users, collects prompts</td><td><button class="btn btn-sm btn-secondary" onclick="navigate('/discover/shadow')">Review</button></td></tr>
+          <tr><td><strong>TikTok</strong></td><td><span class="badge badge-red">HIGH</span></td><td>No DPA, 890 users, biometric data</td><td><button class="btn btn-sm btn-secondary" onclick="navigate('/discover/shadow')">Review</button></td></tr>
+          <tr><td><strong>Canva</strong></td><td><span class="badge badge-yellow">MED</span></td><td>Partial passport, 4,200 users</td><td><button class="btn btn-sm btn-secondary" onclick="navigate('/discover/registry')">View</button></td></tr>
+          <tr><td><strong>Discord</strong></td><td><span class="badge badge-yellow">MED</span></td><td>No DPA, 340 users, chat content</td><td><button class="btn btn-sm btn-secondary" onclick="navigate('/discover/shadow')">Review</button></td></tr>
+          <tr><td><strong>Quizlet</strong></td><td><span class="badge badge-yellow">MED</span></td><td>Expired DPA, 1,800 users</td><td><button class="btn btn-sm btn-secondary" onclick="navigate('/authorize/agreements')">Renew</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px">Recent Activity</h3>
+      <div class="timeline">
+        <div class="timeline-item success"><div class="timeline-date">2 hours ago</div><div class="timeline-text">BrightPath Learning signed your DPA</div></div>
+        <div class="timeline-item"><div class="timeline-date">5 hours ago</div><div class="timeline-text">Canva invitation sent to vendor</div></div>
+        <div class="timeline-item success"><div class="timeline-date">Yesterday</div><div class="timeline-text">Gateway synced 12,847 records for Google Workspace</div></div>
+        <div class="timeline-item warning"><div class="timeline-date">Yesterday</div><div class="timeline-text">SOC 2 renewal reminder — BrightPath Learning</div></div>
+        <div class="timeline-item"><div class="timeline-date">2 days ago</div><div class="timeline-text">15 new apps discovered via SSO logs</div></div>
+        <div class="timeline-item success"><div class="timeline-date">3 days ago</div><div class="timeline-text">BrightPath shared compliance report</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== DISCOVER > VENDOR REGISTRY ======================== -->
+<div class="page" id="page-discover-registry">
+  <div class="page-header">
+    <h1>Vendor Registry</h1>
+    <p>Search 4,000+ EdTech vendors. View compliance passports and DPA status.</p>
+  </div>
+  <div class="stats-grid" style="margin-bottom:20px">
+    <div class="stat-card card card-sm"><div class="stat-value">4,247</div><div class="stat-label">Vendors Tracked</div></div>
+    <div class="stat-card card card-sm"><div class="stat-value">156</div><div class="stat-label">Your Active DPAs</div></div>
+    <div class="stat-card card card-sm"><div class="stat-value">15</div><div class="stat-label">Discovered This Week</div></div>
+    <div class="stat-card card card-sm warning"><div class="stat-value">3</div><div class="stat-label">Expiring Soon</div></div>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <div class="search-box search-hero">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search vendors by name or domain..." id="registry-search" oninput="filterRegistry(this.value)">
+    </div>
+  </div>
+  <div class="tabs" id="registry-tabs">
+    <button class="tab active" onclick="switchTab('registry','search')">Search Results</button>
+    <button class="tab" onclick="switchTab('registry','browse')">Browse by Category</button>
+    <button class="tab" onclick="switchTab('registry','portfolio')">My Portfolio<span class="tab-count">47</span></button>
+  </div>
+  <div class="tab-panel active" id="registry-search">
+    <div id="registry-results">
+      <div class="card card-hover vendor-card" style="margin-bottom:12px;cursor:pointer" onclick="showToast('Opening BrightPath Learning compliance passport...')">
+        <div class="vendor-icon" style="background:var(--royal-blue)">BL</div>
+        <div style="flex:1">
+          <div style="font-weight:500">BrightPath Learning</div>
+          <div style="font-size:0.8125rem;color:var(--rhino)">brightpathlearning.com &middot; LMS &middot; K-12</div>
+          <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">
+            <span class="stamp verified">SDPC Member</span>
+            <span class="stamp verified">COPPA Certified</span>
+            <span class="stamp verified">SOC 2 Type II</span>
+            <span class="stamp verified">Common Sense: Pass</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge badge-green">Verified</span>
+          <div style="font-size:0.75rem;color:var(--rhino);margin-top:4px">6 Active DPAs</div>
+          <div style="font-size:0.75rem;color:var(--success);margin-top:2px">Your DPA: Active</div>
+        </div>
+      </div>
+      <div class="card card-hover vendor-card" style="margin-bottom:12px;cursor:pointer" onclick="showToast('Opening Canvas compliance passport...')">
+        <div class="vendor-icon" style="background:var(--christine)">C</div>
+        <div style="flex:1">
+          <div style="font-weight:500">Canvas by Instructure</div>
+          <div style="font-size:0.8125rem;color:var(--rhino)">instructure.com &middot; LMS &middot; K-12</div>
+          <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">
+            <span class="stamp verified">SDPC Member</span>
+            <span class="stamp verified">1EdTech LTI</span>
+            <span class="stamp verified">SOC 2 Type II</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge badge-green">Verified</span>
+          <div style="font-size:0.75rem;color:var(--warning);margin-top:4px">DPA: Expiring in 28d</div>
+        </div>
+      </div>
+      <div class="card card-hover vendor-card" style="margin-bottom:12px;cursor:pointer" onclick="showToast('Opening Canva compliance passport...')">
+        <div class="vendor-icon" style="background:#00C4CC">Ca</div>
+        <div style="flex:1">
+          <div style="font-weight:500">Canva</div>
+          <div style="font-size:0.8125rem;color:var(--rhino)">canva.com &middot; Design &middot; K-12</div>
+          <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">
+            <span class="stamp">Common Sense: Warning</span>
+            <span class="stamp verified">COPPA Certified</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge badge-yellow">Partial</span>
+          <div style="font-size:0.75rem;color:var(--rhino);margin-top:4px">Unclaimed</div>
+          <button class="btn btn-sm btn-primary" style="margin-top:4px" onclick="event.stopPropagation();showToast('DPA request sent to Canva')">Request DPA</button>
+        </div>
+      </div>
+      <div class="card card-hover vendor-card" style="margin-bottom:12px;cursor:pointer" onclick="showToast('Opening ChatGPT compliance passport...')">
+        <div class="vendor-icon" style="background:#10a37f">AI</div>
+        <div style="flex:1">
+          <div style="font-weight:500">ChatGPT (OpenAI)</div>
+          <div style="font-size:0.8125rem;color:var(--rhino)">openai.com &middot; AI &middot; 6-12</div>
+          <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">
+            <span class="stamp" style="color:var(--danger);border-color:rgba(190,18,60,0.2);background:var(--danger-bg)">No stamps</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge badge-red">No Passport</span>
+          <div style="font-size:0.75rem;color:var(--rhino);margin-top:4px">Discovered only</div>
+          <button class="btn btn-sm btn-secondary" style="margin-top:4px" onclick="event.stopPropagation();showToast('Vendor invited to SchoolDay')">Invite Vendor</button>
+        </div>
+      </div>
+      <div class="card card-hover vendor-card" style="margin-bottom:12px;cursor:pointer">
+        <div class="vendor-icon" style="background:#4285F4">G</div>
+        <div style="flex:1">
+          <div style="font-weight:500">Google Workspace for Education</div>
+          <div style="font-size:0.8125rem;color:var(--rhino)">google.com &middot; Productivity &middot; K-12</div>
+          <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">
+            <span class="stamp verified">SDPC Member</span>
+            <span class="stamp verified">SOC 2 Type II</span>
+            <span class="stamp verified">FERPA Compliant</span>
+            <span class="stamp verified">Common Sense: Pass</span>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge badge-green">Verified</span>
+          <div style="font-size:0.75rem;color:var(--success);margin-top:4px">Your DPA: Active</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="registry-browse">
+    <div class="grid-4">
+      <div class="card cat-tile card-hover" onclick="showToast('Browsing LMS category...')"><div class="cat-icon" style="background:rgba(77,77,230,0.1);color:var(--royal-blue)">&#128218;</div><div class="cat-name">Learning Management</div><div class="cat-count">342 vendors</div></div>
+      <div class="card cat-tile card-hover"><div class="cat-icon" style="background:rgba(234,106,9,0.1);color:var(--christine)">&#128202;</div><div class="cat-name">Assessment</div><div class="cat-count">287 vendors</div></div>
+      <div class="card cat-tile card-hover"><div class="cat-icon" style="background:rgba(22,163,74,0.1);color:var(--success)">&#128290;</div><div class="cat-name">Math & STEM</div><div class="cat-count">198 vendors</div></div>
+      <div class="card cat-tile card-hover"><div class="cat-icon" style="background:rgba(245,132,46,0.1);color:var(--jaffa)">&#128214;</div><div class="cat-name">Literacy & Reading</div><div class="cat-count">156 vendors</div></div>
+      <div class="card cat-tile card-hover"><div class="cat-icon" style="background:rgba(190,18,60,0.1);color:var(--danger)">&#129504;</div><div class="cat-name">Social-Emotional</div><div class="cat-count">89 vendors</div></div>
+      <div class="card cat-tile card-hover"><div class="cat-icon" style="background:rgba(44,48,96,0.1);color:var(--rhino)">&#128187;</div><div class="cat-name">Productivity</div><div class="cat-count">412 vendors</div></div>
+      <div class="card cat-tile card-hover"><div class="cat-icon" style="background:rgba(0,196,204,0.1);color:#00C4CC">&#127912;</div><div class="cat-name">Design & Creative</div><div class="cat-count">134 vendors</div></div>
+      <div class="card cat-tile card-hover"><div class="cat-icon" style="background:rgba(16,163,127,0.1);color:#10a37f">&#129302;</div><div class="cat-name">AI & Tutoring</div><div class="cat-count">67 vendors</div></div>
+    </div>
+  </div>
+  <div class="tab-panel" id="registry-portfolio">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div>
+        <span class="badge badge-green" style="margin-right:8px">Verified: 18</span>
+        <span class="badge badge-yellow" style="margin-right:8px">Partial: 14</span>
+        <span class="badge badge-red" style="margin-right:8px">No Passport: 15</span>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="showToast('Generating board report PDF...')">Generate Board Report</button>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Vendor</th><th>Passport</th><th>DPA Status</th><th>Enforcement</th><th>Students</th><th>Risk</th></tr></thead>
+      <tbody>
+        <tr><td><strong>BrightPath Learning</strong></td><td><span class="badge badge-green">Verified</span></td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-green">STRICT</span></td><td>12,400</td><td><span class="badge badge-green">Low</span></td></tr>
+        <tr><td><strong>Google Workspace</strong></td><td><span class="badge badge-green">Verified</span></td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-green">MODERATE</span></td><td>45,200</td><td><span class="badge badge-green">Low</span></td></tr>
+        <tr><td><strong>Canvas</strong></td><td><span class="badge badge-green">Verified</span></td><td><span class="badge badge-yellow">Expiring</span></td><td><span class="badge badge-green">STRICT</span></td><td>38,100</td><td><span class="badge badge-yellow">Med</span></td></tr>
+        <tr><td><strong>Canva</strong></td><td><span class="badge badge-yellow">Partial</span></td><td><span class="badge badge-red">None</span></td><td><span class="badge badge-gray">--</span></td><td>4,200</td><td><span class="badge badge-yellow">Med</span></td></tr>
+        <tr><td><strong>ChatGPT</strong></td><td><span class="badge badge-red">None</span></td><td><span class="badge badge-red">None</span></td><td><span class="badge badge-gray">--</span></td><td>2,100</td><td><span class="badge badge-red">High</span></td></tr>
+        <tr><td><strong>Duolingo</strong></td><td><span class="badge badge-yellow">Partial</span></td><td><span class="badge badge-yellow">Expiring</span></td><td><span class="badge badge-green">MODERATE</span></td><td>8,900</td><td><span class="badge badge-yellow">Med</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======================== DISCOVER > APP DISCOVERY ======================== -->
+<div class="page" id="page-discover-apps">
+  <div class="page-header">
+    <h1>App Discovery</h1>
+    <p>Monitor and discover applications across your district</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card card card-sm"><div class="stat-value">847</div><div class="stat-label">Total Apps Tracked</div></div>
+    <div class="stat-card card card-sm success"><div class="stat-value">72%</div><div class="stat-label">Usage Monitored</div></div>
+    <div class="stat-card card card-sm"><div class="stat-value">+47</div><div class="stat-label">New This Month (+12%)</div></div>
+    <div class="stat-card card card-sm warning"><div class="stat-value">28%</div><div class="stat-label">Coverage Gap</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px;padding:16px;background:var(--warning-bg);border-color:rgba(217,119,6,0.2)">
+    <strong style="color:var(--warning)">Coverage Gap:</strong> Connect Browser Extension and DNS Discovery to reach 95% monitoring coverage. <button class="btn btn-sm btn-secondary" onclick="showToast('Opening integration setup...')">Set Up Sources</button>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <h3 style="margin-bottom:12px">Discovery Sources</h3>
+    <table class="data-table">
+      <thead><tr><th>Source</th><th>Type</th><th>Apps Found</th><th>Last Sync</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><strong>Azure AD SSO</strong></td><td><span class="badge badge-blue">SSO Log</span></td><td>312</td><td>2 min ago</td><td><span class="badge badge-green">Connected</span></td><td><button class="btn btn-sm btn-ghost">Configure</button></td></tr>
+        <tr><td><strong>Google Workspace</strong></td><td><span class="badge badge-blue">SSO Log</span></td><td>287</td><td>5 min ago</td><td><span class="badge badge-green">Connected</span></td><td><button class="btn btn-sm btn-ghost">Configure</button></td></tr>
+        <tr><td><strong>Chromebook Extension</strong></td><td><span class="badge badge-gray">Browser</span></td><td>198</td><td>1 hour ago</td><td><span class="badge badge-green">Connected</span></td><td><button class="btn btn-sm btn-ghost">Configure</button></td></tr>
+        <tr><td><strong>DNS Discovery</strong></td><td><span class="badge badge-gray">Network</span></td><td>--</td><td>--</td><td><span class="badge badge-red">Not Connected</span></td><td><button class="btn btn-sm btn-primary" onclick="showToast('Opening DNS setup wizard...')">Set Up</button></td></tr>
+        <tr><td><strong>Network Scan</strong></td><td><span class="badge badge-gray">Network</span></td><td>--</td><td>--</td><td><span class="badge badge-red">Not Connected</span></td><td><button class="btn btn-sm btn-primary">Set Up</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:12px">Categorized Findings</h3>
+    <div class="grid-4">
+      <div style="text-align:center;padding:16px"><div style="font-size:2rem;font-weight:700;color:var(--success);font-family:'Poppins'">47</div><div style="font-size:0.8125rem;color:var(--rhino)">Approved</div></div>
+      <div style="text-align:center;padding:16px"><div style="font-size:2rem;font-weight:700;color:var(--warning);font-family:'Poppins'">15</div><div style="font-size:0.8125rem;color:var(--rhino)">Pending Review</div></div>
+      <div style="text-align:center;padding:16px"><div style="font-size:2rem;font-weight:700;color:var(--danger);font-family:'Poppins'">8</div><div style="font-size:0.8125rem;color:var(--rhino)">Blocked</div></div>
+      <div style="text-align:center;padding:16px"><div style="font-size:2rem;font-weight:700;color:var(--rhino);font-family:'Poppins'">777</div><div style="font-size:0.8125rem;color:var(--rhino)">Unknown / Unreviewed</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== DISCOVER > SHADOW IT ======================== -->
+<div class="page" id="page-discover-shadow">
+  <div class="page-header">
+    <h1>Shadow IT</h1>
+    <p>Unauthorized applications discovered in your district — sorted by risk</p>
+  </div>
+  <div style="display:flex;gap:12px;margin-bottom:20px">
+    <button class="btn btn-sm btn-danger" onclick="showToast('Blocking all HIGH risk apps...')">Block All High Risk</button>
+    <button class="btn btn-sm btn-primary" onclick="showToast('Requesting DPAs for all Medium risk apps...')">Request DPAs for Medium Risk</button>
+  </div>
+  <!-- HIGH RISK -->
+  <h3 style="margin-bottom:12px;color:var(--danger)">High Risk (3)</h3>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
+    <div class="card risk-card high" style="display:flex;align-items:center;gap:16px;padding:16px">
+      <div class="vendor-icon" style="background:#000">T</div>
+      <div style="flex:1">
+        <div style="font-weight:500">TikTok</div>
+        <div style="font-size:0.8125rem;color:var(--rhino)">tiktok.com &middot; 890 users &middot; 47 schools</div>
+        <div style="font-size:0.75rem;color:var(--danger);margin-top:2px">No DPA &middot; Collects biometric data &middot; Foreign-owned</div>
+        <div style="font-size:0.75rem;color:var(--rhino);margin-top:2px">Heaviest: Lincoln HS (312 users), Jefferson MS (201 users)</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-secondary" onclick="showToast('Added TikTok to monitoring watchlist')">Monitor</button>
+        <button class="btn btn-sm btn-danger" onclick="showToast('TikTok blocked. 890 users affected across 47 schools.')">Block</button>
+      </div>
+    </div>
+    <div class="card risk-card high" style="display:flex;align-items:center;gap:16px;padding:16px">
+      <div class="vendor-icon" style="background:#10a37f">AI</div>
+      <div style="flex:1">
+        <div style="font-weight:500">ChatGPT</div>
+        <div style="font-size:0.8125rem;color:var(--rhino)">chat.openai.com &middot; 2,100 users &middot; 89 schools</div>
+        <div style="font-size:0.75rem;color:var(--danger);margin-top:2px">No DPA &middot; Stores conversation data &middot; No K-12 compliance</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-primary" onclick="showToast('DPA request sent to OpenAI')">Request DPA</button>
+        <button class="btn btn-sm btn-secondary">Monitor</button>
+        <button class="btn btn-sm btn-danger">Block</button>
+      </div>
+    </div>
+    <div class="card risk-card high" style="display:flex;align-items:center;gap:16px;padding:16px">
+      <div class="vendor-icon" style="background:#5865F2">D</div>
+      <div style="flex:1">
+        <div style="font-weight:500">Discord</div>
+        <div style="font-size:0.8125rem;color:var(--rhino)">discord.com &middot; 340 users &middot; 12 schools</div>
+        <div style="font-size:0.75rem;color:var(--danger);margin-top:2px">No DPA &middot; Chat content &middot; Age verification concerns</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-secondary">Monitor</button>
+        <button class="btn btn-sm btn-danger">Block</button>
+      </div>
+    </div>
+  </div>
+  <!-- MEDIUM RISK -->
+  <h3 style="margin-bottom:12px;color:var(--warning)">Medium Risk (4)</h3>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
+    <div class="card risk-card medium" style="display:flex;align-items:center;gap:16px;padding:16px">
+      <div class="vendor-icon" style="background:#00C4CC">Ca</div>
+      <div style="flex:1">
+        <div style="font-weight:500">Canva</div>
+        <div style="font-size:0.8125rem;color:var(--rhino)">canva.com &middot; 4,200 users &middot; 89 schools</div>
+        <div style="font-size:0.75rem;color:var(--warning);margin-top:2px">Partial passport (COPPA + Common Sense Warning) &middot; No DPA</div>
+        <div style="font-size:0.75rem;color:var(--rhino);margin-top:2px">Impact of blocking: 4,200 users across 89 schools</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-primary" onclick="showToast('DPA request sent to Canva')">Request DPA & Enforce</button>
+        <button class="btn btn-sm btn-secondary">Monitor</button>
+      </div>
+    </div>
+    <div class="card risk-card medium" style="display:flex;align-items:center;gap:16px;padding:16px">
+      <div class="vendor-icon" style="background:#6B4EFF">B</div>
+      <div style="flex:1">
+        <div style="font-weight:500">Blooket</div>
+        <div style="font-size:0.8125rem;color:var(--rhino)">blooket.com &middot; 1,200 users &middot; 34 schools</div>
+        <div style="font-size:0.75rem;color:var(--warning);margin-top:2px">No DPA &middot; Game-based learning &middot; Collects names + progress</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-primary">Request DPA & Enforce</button>
+        <button class="btn btn-sm btn-secondary">Monitor</button>
+      </div>
+    </div>
+    <div class="card risk-card medium" style="display:flex;align-items:center;gap:16px;padding:16px">
+      <div class="vendor-icon" style="background:#58CC02">Q</div>
+      <div style="flex:1">
+        <div style="font-weight:500">Quizlet</div>
+        <div style="font-size:0.8125rem;color:var(--rhino)">quizlet.com &middot; 1,800 users &middot; 42 schools</div>
+        <div style="font-size:0.75rem;color:var(--warning);margin-top:2px">DPA expired 2 weeks ago &middot; Needs renewal</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-primary" onclick="navigate('/authorize/agreements')">Renew DPA</button>
+      </div>
+    </div>
+    <div class="card risk-card medium" style="display:flex;align-items:center;gap:16px;padding:16px">
+      <div class="vendor-icon" style="background:#FF6B35">K</div>
+      <div style="flex:1">
+        <div style="font-weight:500">Kahoot!</div>
+        <div style="font-size:0.8125rem;color:var(--rhino)">kahoot.com &middot; 2,800 users &middot; 78 schools</div>
+        <div style="font-size:0.75rem;color:var(--warning);margin-top:2px">Partial passport &middot; DPA requested, awaiting vendor</div>
+      </div>
+      <div style="display:flex;gap:8px"><span class="badge badge-blue" style="padding:6px 12px">Awaiting Vendor</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== AUTHORIZE > AGREEMENTS ======================== -->
+<div class="page" id="page-authorize-agreements">
+  <div class="page-header">
+    <h1>Agreements & DPAs</h1>
+    <p>Manage Data Privacy Agreements across all vendors</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card card card-sm"><div class="stat-value">156</div><div class="stat-label">Active DPAs</div></div>
+    <div class="stat-card card card-sm danger"><div class="stat-value">19.5%</div><div class="stat-label">Coverage (156/800)</div></div>
+    <div class="stat-card card card-sm warning"><div class="stat-value">3</div><div class="stat-label">Expiring in 30 Days</div></div>
+    <div class="stat-card card card-sm"><div class="stat-value">2</div><div class="stat-label">Pending Requests</div></div>
+  </div>
+  <div style="display:flex;gap:12px;margin-bottom:16px">
+    <button class="btn btn-primary" onclick="showToast('DPA upload modal opened')">Upload DPA</button>
+    <button class="btn btn-secondary" onclick="showToast('Initiating bulk renewal for 3 expiring DPAs...')">Bulk Renew Expiring</button>
+  </div>
+  <div class="tabs" id="agreements-tabs">
+    <button class="tab active" onclick="switchTab('agreements','active')">Active<span class="tab-count">156</span></button>
+    <button class="tab" onclick="switchTab('agreements','pending')">Pending<span class="tab-count">3</span></button>
+    <button class="tab" onclick="switchTab('agreements','requests')">DPA Requests<span class="tab-count">2</span></button>
+    <button class="tab" onclick="switchTab('agreements','expired')">Expired<span class="tab-count">2</span></button>
+    <button class="tab" onclick="switchTab('agreements','deletion')">Deletion Requests<span class="tab-count">1</span></button>
+    <button class="tab" onclick="switchTab('agreements','templates')">Templates</button>
+    <button class="tab" onclick="switchTab('agreements','calendar')">Calendar</button>
+  </div>
+  <div class="tab-panel active" id="agreements-active">
+    <table class="data-table">
+      <thead><tr><th>Vendor</th><th>Status</th><th>Effective</th><th>Expires</th><th>PII Scope</th><th>State Compliance</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><strong>BrightPath Learning</strong></td><td><span class="badge badge-green">Active</span></td><td>2025-09-01</td><td>2026-08-31</td><td><span class="badge badge-blue">8 fields</span></td><td><span class="badge badge-green">CO</span></td><td><button class="btn btn-sm btn-ghost">Manage</button></td></tr>
+        <tr><td><strong>Google Workspace</strong></td><td><span class="badge badge-green">Active</span></td><td>2025-07-01</td><td>2027-06-30</td><td><span class="badge badge-blue">12 fields</span></td><td><span class="badge badge-green">All States</span></td><td><button class="btn btn-sm btn-ghost">Manage</button></td></tr>
+        <tr><td><strong>Canvas</strong></td><td><span class="badge badge-yellow">Expiring</span></td><td>2024-04-15</td><td>2026-04-19</td><td><span class="badge badge-blue">10 fields</span></td><td><span class="badge badge-green">CO</span></td><td><button class="btn btn-sm btn-primary">Renew</button></td></tr>
+        <tr><td><strong>Zoom</strong></td><td><span class="badge badge-green">Active</span></td><td>2025-08-01</td><td>2026-07-31</td><td><span class="badge badge-blue">5 fields</span></td><td><span class="badge badge-green">CO</span></td><td><button class="btn btn-sm btn-ghost">Manage</button></td></tr>
+        <tr><td><strong>Duolingo</strong></td><td><span class="badge badge-yellow">Expiring</span></td><td>2024-05-01</td><td>2026-04-25</td><td><span class="badge badge-blue">6 fields</span></td><td><span class="badge badge-red">None</span></td><td><button class="btn btn-sm btn-primary">Renew</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tab-panel" id="agreements-pending"><div class="card" style="padding:24px"><p style="color:var(--rhino)">3 DPAs awaiting vendor signature. Negotiation threads available per vendor.</p></div></div>
+  <div class="tab-panel" id="agreements-requests"><div class="card" style="padding:24px"><p style="color:var(--rhino)">2 outbound DPA requests: Canva (from Registry), Blooket (from Shadow IT discovery).</p></div></div>
+  <div class="tab-panel" id="agreements-expired"><div class="card" style="padding:24px"><p style="color:var(--rhino)">2 expired DPAs: Quizlet (14 days ago), Scratch (30 days ago).</p></div></div>
+  <div class="tab-panel" id="agreements-deletion">
+    <table class="data-table">
+      <thead><tr><th>Vendor</th><th>Requested</th><th>Deadline</th><th>Status</th><th>Evidence</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><strong>Edmodo</strong></td><td>2026-02-15</td><td>2026-03-15</td><td><span class="badge badge-yellow">Awaiting Confirmation</span></td><td>--</td><td><button class="btn btn-sm btn-secondary">Follow Up</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tab-panel" id="agreements-templates"><div class="card" style="padding:24px"><p style="color:var(--rhino)">SDPC National Template, state-specific addenda (CO, CA, NY, TX, IL). <button class="btn btn-sm btn-primary" style="margin-left:8px">Download Templates</button></p></div></div>
+  <div class="tab-panel" id="agreements-calendar"><div class="card" style="padding:24px"><p style="color:var(--rhino)">Visual calendar showing DPA expirations, regulatory deadlines, and consent renewal dates.</p></div></div>
+</div>
+
+<!-- ======================== AUTHORIZE > CONSENT ======================== -->
+<div class="page" id="page-authorize-consent">
+  <div class="page-header">
+    <h1>Consent Management</h1>
+    <p>COPPA parental consent tracking for students under 13</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card card card-sm"><div class="stat-value">45,200</div><div class="stat-label">Students Under 13</div></div>
+    <div class="stat-card card card-sm success"><div class="stat-value">89%</div><div class="stat-label">Overall Consent Rate</div></div>
+    <div class="stat-card card card-sm warning"><div class="stat-value">4,950</div><div class="stat-label">Pending Consent</div></div>
+    <div class="stat-card card card-sm"><div class="stat-value">8</div><div class="stat-label">Vendors Requiring Consent</div></div>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <h3 style="margin-bottom:16px">Per-Vendor Consent Status</h3>
+    <div class="consent-row"><div class="consent-vendor">Google Workspace</div><div style="text-align:center"><span class="badge badge-blue">Blanket</span></div><div class="consent-bar-wrap"><div class="consent-percent" style="color:var(--success)">100%</div><div class="progress-bar"><div class="progress-fill green" style="width:100%"></div></div></div><div style="font-size:0.75rem;color:var(--success)">District policy</div></div>
+    <div class="consent-row"><div class="consent-vendor">Canvas</div><div style="text-align:center"><span class="badge badge-blue">Blanket</span></div><div class="consent-bar-wrap"><div class="consent-percent" style="color:var(--success)">100%</div><div class="progress-bar"><div class="progress-fill green" style="width:100%"></div></div></div><div style="font-size:0.75rem;color:var(--success)">District policy</div></div>
+    <div class="consent-row"><div class="consent-vendor">BrightPath Learning (K-5)</div><div style="text-align:center"><span class="badge badge-yellow">Individual</span></div><div class="consent-bar-wrap"><div class="consent-percent" style="color:var(--warning)">89%</div><div class="progress-bar"><div class="progress-fill orange" style="width:89%"></div></div></div><div style="font-size:0.75rem;color:var(--warning)">4,950 pending</div></div>
+    <div class="consent-row"><div class="consent-vendor">Scratch (K-5)</div><div style="text-align:center"><span class="badge badge-yellow">Individual</span></div><div class="consent-bar-wrap"><div class="consent-percent" style="color:var(--warning)">94%</div><div class="progress-bar"><div class="progress-fill orange" style="width:94%"></div></div></div><div style="font-size:0.75rem;color:var(--warning)">1,200 pending</div></div>
+    <div class="consent-row"><div class="consent-vendor">Duolingo (K-5)</div><div style="text-align:center"><span class="badge badge-yellow">Individual</span></div><div class="consent-bar-wrap"><div class="consent-percent" style="color:var(--success)">97%</div><div class="progress-bar"><div class="progress-fill green" style="width:97%"></div></div></div><div style="font-size:0.75rem;color:var(--success)">280 pending</div></div>
+  </div>
+  <div style="display:flex;gap:12px">
+    <button class="btn btn-primary" onclick="showToast('Generating parent consent notification...')">Send Consent Requests</button>
+    <button class="btn btn-secondary" onclick="showToast('Opening consent templates...')">Manage Templates</button>
+  </div>
+</div>
+
+<!-- ======================== AUTHORIZE > APP PORTFOLIO ======================== -->
+<div class="page" id="page-authorize-portfolio">
+  <div class="page-header">
+    <h1>App Portfolio</h1>
+    <p>Approved applications and teacher access requests</p>
+  </div>
+  <div class="tabs" id="portfolio-tabs">
+    <button class="tab active" onclick="switchTab('portfolio','catalog')">App Catalog<span class="tab-count">47</span></button>
+    <button class="tab" onclick="switchTab('portfolio','requests')">Pending Requests<span class="tab-count">3</span></button>
+    <button class="tab" onclick="switchTab('portfolio','denied')">Denied<span class="tab-count">2</span></button>
+  </div>
+  <div class="tab-panel active" id="portfolio-catalog">
+    <table class="data-table">
+      <thead><tr><th>Application</th><th>Vendor</th><th>Compliance</th><th>Active Users</th><th>Trend</th><th>Category</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Google Classroom</strong></td><td>Google</td><td><span class="badge badge-green">DPA + Enforced</span></td><td>42,100</td><td style="color:var(--success)">+8%</td><td><span class="badge badge-gray">LMS</span></td></tr>
+        <tr><td><strong>Canvas</strong></td><td>Instructure</td><td><span class="badge badge-green">DPA + Enforced</span></td><td>38,100</td><td style="color:var(--success)">+3%</td><td><span class="badge badge-gray">LMS</span></td></tr>
+        <tr><td><strong>Zoom</strong></td><td>Zoom</td><td><span class="badge badge-yellow">DPA Only</span></td><td>12,400</td><td style="color:var(--rhino)">-2%</td><td><span class="badge badge-gray">Communication</span></td></tr>
+        <tr><td><strong>Duolingo</strong></td><td>Duolingo</td><td><span class="badge badge-green">DPA + Enforced</span></td><td>8,900</td><td style="color:var(--success)">+15%</td><td><span class="badge badge-gray">Languages</span></td></tr>
+        <tr><td><strong>Khan Academy</strong></td><td>Khan Academy</td><td><span class="badge badge-yellow">DPA Only</span></td><td>6,200</td><td style="color:var(--success)">+5%</td><td><span class="badge badge-gray">Math</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tab-panel" id="portfolio-requests">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="display:flex;align-items:center;gap:16px;padding:16px">
+        <div style="flex:1"><strong>Mr. Garcia</strong> requests <strong>Khan Academy</strong> for Grade 5 Math<br><span style="font-size:0.8125rem;color:var(--rhino)">Monroe Elementary &middot; 2 days ago</span><br><span style="font-size:0.75rem;color:var(--success);margin-top:4px;display:block">Registry: SDPC Member, Common Sense Pass, COPPA Certified</span></div>
+        <div style="display:flex;gap:8px"><button class="btn btn-sm btn-primary" onclick="showToast('Khan Academy approved for Mr. Garcia')">Approve</button><button class="btn btn-sm btn-secondary">Deny</button></div>
+      </div>
+      <div class="card" style="display:flex;align-items:center;gap:16px;padding:16px">
+        <div style="flex:1"><strong>Ms. Chen</strong> requests <strong>Adobe Express</strong> for Art class<br><span style="font-size:0.8125rem;color:var(--rhino)">Lincoln HS &middot; 3 days ago</span><br><span style="font-size:0.75rem;color:var(--warning);margin-top:4px;display:block">Registry: No SDPC, Common Sense: Warning, No DPA with your district</span></div>
+        <div style="display:flex;gap:8px"><button class="btn btn-sm btn-primary">Approve</button><button class="btn btn-sm btn-secondary">Deny</button></div>
+      </div>
+      <div class="card" style="display:flex;align-items:center;gap:16px;padding:16px">
+        <div style="flex:1"><strong>Mr. Lee</strong> requests <strong>Notion</strong> for Student Projects<br><span style="font-size:0.8125rem;color:var(--rhino)">Jefferson MS &middot; 5 days ago</span><br><span style="font-size:0.75rem;color:var(--danger);margin-top:4px;display:block">Registry: No K-12 compliance data, No DPA, enterprise-only SOC 2</span></div>
+        <div style="display:flex;gap:8px"><button class="btn btn-sm btn-primary">Approve</button><button class="btn btn-sm btn-secondary">Deny</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="portfolio-denied">
+    <div class="card" style="padding:16px;margin-bottom:12px"><strong>TikTok</strong> denied for Mr. Lee — Not approved for educational use. <span style="color:var(--royal-blue);cursor:pointer">Alternative: Flip (DPA active)</span></div>
+    <div class="card" style="padding:16px"><strong>Discord</strong> denied for Ms. Adams — Age restriction concerns. <span style="color:var(--royal-blue);cursor:pointer">Alternative: Microsoft Teams (DPA active)</span></div>
+  </div>
+</div>
+
+<!-- ======================== ENFORCE > OVERVIEW ======================== -->
+<div class="page" id="page-enforce-overview">
+  <div class="page-header">
+    <h1>Enforcement Overview</h1>
+    <p>Privacy Gateway protection status across all vendors</p>
+  </div>
+  <div class="card" style="margin-bottom:16px;padding:16px;background:var(--selago);border-color:var(--periwinkle)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><strong>25 of 800 vendors enforced</strong> (3.1%) &middot; 131 more have active DPAs and are enforcement-ready</div>
+      <button class="btn btn-sm btn-primary" onclick="showToast('Queueing enforcement for 131 DPA-ready vendors...')">Enforce All Ready</button>
+    </div>
+    <div class="progress-bar" style="margin-top:8px"><div class="progress-fill blue" style="width:3.1%"></div></div>
+  </div>
+  <div class="tabs" id="enforce-tabs">
+    <button class="tab active" onclick="switchTab('enforce','vendors')">Protected Vendors<span class="tab-count">25</span></button>
+    <button class="tab" onclick="switchTab('enforce','dataflow')">Data Flow Map</button>
+    <button class="tab" onclick="switchTab('enforce','pii')">PII Inventory</button>
+  </div>
+  <div class="tab-panel active" id="enforce-vendors">
+    <table class="data-table">
+      <thead><tr><th>Vendor</th><th>Mode</th><th>Fields Tokenized</th><th>Records/Day</th><th>Last Sync</th><th>Risk</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><strong>BrightPath Learning</strong></td><td><span class="badge badge-green">STRICT</span></td><td>8 of 8</td><td>1,247</td><td>2 min ago</td><td><span class="badge badge-green">Low</span></td><td><button class="btn btn-sm btn-ghost">Configure</button></td></tr>
+        <tr><td><strong>Google Workspace</strong></td><td><span class="badge badge-blue">MODERATE</span></td><td>5 of 12</td><td>8,420</td><td>5 min ago</td><td><span class="badge badge-green">Low</span></td><td><button class="btn btn-sm btn-ghost">Configure</button></td></tr>
+        <tr><td><strong>Canvas</strong></td><td><span class="badge badge-green">STRICT</span></td><td>10 of 10</td><td>3,890</td><td>3 min ago</td><td><span class="badge badge-green">Low</span></td><td><button class="btn btn-sm btn-ghost">Configure</button></td></tr>
+        <tr><td><strong>Duolingo</strong></td><td><span class="badge badge-blue">MODERATE</span></td><td>4 of 6</td><td>890</td><td>10 min ago</td><td><span class="badge badge-yellow">Med</span></td><td><button class="btn btn-sm btn-ghost">Configure</button></td></tr>
+        <tr><td><strong>Zoom</strong></td><td><span class="badge badge-yellow">PERMISSIVE</span></td><td>2 of 5</td><td>560</td><td>1 hour ago</td><td><span class="badge badge-yellow">Med</span></td><td><button class="btn btn-sm btn-ghost">Configure</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tab-panel" id="enforce-dataflow">
+    <div class="card" style="text-align:center;padding:40px">
+      <h3 style="margin-bottom:16px">Data Flow Visualization</h3>
+      <div style="display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap">
+        <div class="card card-sm" style="background:var(--selago);min-width:120px"><strong>SIS</strong><br><span style="font-size:0.75rem;color:var(--rhino)">PowerSchool</span></div>
+        <div style="font-size:1.5rem;color:var(--royal-blue)">&rarr;</div>
+        <div class="card card-sm" style="background:rgba(77,77,230,0.1);border-color:var(--royal-blue);min-width:140px"><strong style="color:var(--royal-blue)">SchoolDay</strong><br><span style="font-size:0.75rem;color:var(--rhino)">Privacy Gateway</span><br><span style="font-size:0.75rem;color:var(--success)">Tokenizes PII</span></div>
+        <div style="font-size:1.5rem;color:var(--success)">&rarr;</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="card card-sm" style="min-width:120px"><strong>BrightPath</strong><br><span style="font-size:0.6875rem;color:var(--success)">8 fields tokenized</span></div>
+          <div class="card card-sm" style="min-width:120px"><strong>Google</strong><br><span style="font-size:0.6875rem;color:var(--success)">5 fields tokenized</span></div>
+          <div class="card card-sm" style="min-width:120px"><strong>Canvas</strong><br><span style="font-size:0.6875rem;color:var(--success)">10 fields tokenized</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="enforce-pii">
+    <table class="data-table">
+      <thead><tr><th>PII Field</th><th>Vendors Collecting</th><th>Tokenized</th><th>Passed Through</th><th>Coverage</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Student Name</strong></td><td>25</td><td>23</td><td>2</td><td><span class="badge badge-green">92%</span></td></tr>
+        <tr><td><strong>Email Address</strong></td><td>25</td><td>20</td><td>5</td><td><span class="badge badge-yellow">80%</span></td></tr>
+        <tr><td><strong>Grade Level</strong></td><td>22</td><td>22</td><td>0</td><td><span class="badge badge-green">100%</span></td></tr>
+        <tr><td><strong>Date of Birth</strong></td><td>8</td><td>8</td><td>0</td><td><span class="badge badge-green">100%</span></td></tr>
+        <tr><td><strong>State Student ID</strong></td><td>15</td><td>15</td><td>0</td><td><span class="badge badge-green">100%</span></td></tr>
+        <tr><td><strong>Demographics</strong></td><td>10</td><td>8</td><td>2</td><td><span class="badge badge-yellow">80%</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======================== ENFORCE > GATEWAY HEALTH ======================== -->
+<div class="page" id="page-enforce-gateway">
+  <div class="page-header">
+    <h1>Gateway Health</h1>
+    <p>Privacy Gateway deployment and performance status</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card card card-sm success"><div class="stat-value" style="font-size:1.5rem">Operational</div><div class="stat-label">Gateway Status</div></div>
+    <div class="stat-card card card-sm"><div class="stat-value">18ms</div><div class="stat-label">p50 Latency</div></div>
+    <div class="stat-card card card-sm"><div class="stat-value">99.97%</div><div class="stat-label">Uptime (30d)</div></div>
+    <div class="stat-card card card-sm"><div class="stat-value">14,203</div><div class="stat-label">Records / Hour</div></div>
+  </div>
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <h3 style="margin-bottom:12px">Performance</h3>
+      <div class="metric-row"><span class="metric-label">p50 Latency</span><span class="metric-value">18ms</span></div>
+      <div class="metric-row"><span class="metric-label">p95 Latency</span><span class="metric-value">42ms</span></div>
+      <div class="metric-row"><span class="metric-label">p99 Latency</span><span class="metric-value">89ms</span></div>
+      <div class="metric-row"><span class="metric-label">Error Rate</span><span class="metric-value" style="color:var(--success)">0.02%</span></div>
+      <div class="metric-row"><span class="metric-label">Throughput</span><span class="metric-value">14,203 rec/hr</span></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px">Capacity & Infrastructure</h3>
+      <div class="metric-row"><span class="metric-label">Current Load</span><span class="metric-value">14,203/hr</span></div>
+      <div class="metric-row"><span class="metric-label">Max Capacity</span><span class="metric-value">100,000/hr</span></div>
+      <div class="metric-row"><span class="metric-label">Headroom</span><span class="metric-value" style="color:var(--success)">85.8%</span></div>
+      <div class="metric-row"><span class="metric-label">TLS Certificate</span><span class="metric-value" style="color:var(--success)">Valid (expires Aug 2026)</span></div>
+      <div class="metric-row"><span class="metric-label">Version</span><span class="metric-value">v1.2.4 (latest)</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:12px">Deployment Checklist</h3>
+    <ul class="checklist">
+      <li><span class="check-icon check-done">&#10003;</span> Deploy Gateway binary</li>
+      <li><span class="check-icon check-done">&#10003;</span> Configure TLS certificates</li>
+      <li><span class="check-icon check-done">&#10003;</span> Connect Identity Provider (Azure AD)</li>
+      <li><span class="check-icon check-active">&#8943;</span> Configure vendors — <strong>25 of 156</strong> DPA-ready vendors configured</li>
+      <li><span class="check-icon check-pending"></span> Verify tokenization for remaining vendors</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ======================== ENFORCE > SYNC HISTORY ======================== -->
+<div class="page" id="page-enforce-sync">
+  <div class="page-header">
+    <h1>Sync History</h1>
+    <p>Gateway synchronization events and status</p>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>Timestamp</th><th>Vendor</th><th>Direction</th><th>Records</th><th>Fields Tokenized</th><th>Status</th><th>Duration</th></tr></thead>
+    <tbody>
+      <tr><td>2026-03-22 10:42</td><td><strong>BrightPath</strong></td><td><span class="badge badge-blue">Inbound</span></td><td>1,247</td><td>9,976</td><td><span class="badge badge-green">Success</span></td><td>1.2s</td></tr>
+      <tr><td>2026-03-22 10:40</td><td><strong>Google</strong></td><td><span class="badge badge-gray">Outbound</span></td><td>8,420</td><td>42,100</td><td><span class="badge badge-green">Success</span></td><td>3.8s</td></tr>
+      <tr><td>2026-03-22 10:38</td><td><strong>Canvas</strong></td><td><span class="badge badge-blue">Inbound</span></td><td>3,890</td><td>38,900</td><td><span class="badge badge-green">Success</span></td><td>2.1s</td></tr>
+      <tr><td>2026-03-22 10:35</td><td><strong>Duolingo</strong></td><td><span class="badge badge-gray">Outbound</span></td><td>892</td><td>3,568</td><td><span class="badge badge-yellow">3 skipped</span></td><td>0.9s</td></tr>
+      <tr><td>2026-03-22 10:30</td><td><strong>Zoom</strong></td><td><span class="badge badge-blue">Inbound</span></td><td>560</td><td>1,120</td><td><span class="badge badge-green">Success</span></td><td>0.4s</td></tr>
+      <tr><td>2026-03-22 10:15</td><td><strong>BrightPath</strong></td><td><span class="badge badge-gray">Outbound</span></td><td>1,180</td><td>9,440</td><td><span class="badge badge-green">Success</span></td><td>1.1s</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ======================== PROVE > COMPLIANCE DASHBOARD ======================== -->
+<div class="page" id="page-prove-dashboard">
+  <div class="page-header">
+    <h1>Compliance Dashboard</h1>
+    <p>Privacy governance posture and board-ready reporting</p>
+  </div>
+  <div class="grid-2" style="margin-bottom:24px;align-items:start">
+    <div class="card" style="display:flex;gap:24px;align-items:center">
+      <div class="score-gauge">
+        <div class="score-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="60" fill="none" stroke="var(--selago)" stroke-width="12"/>
+            <circle cx="70" cy="70" r="60" fill="none" stroke="var(--warning)" stroke-width="12" stroke-dasharray="271" stroke-dashoffset="76" stroke-linecap="round"/>
+          </svg>
+          <div class="score-value">
+            <span class="score-number" style="color:var(--warning)">72</span>
+            <span class="score-label">Posture Score</span>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <h4 style="margin-bottom:8px">Score Breakdown</h4>
+        <div class="metric-row"><span class="metric-label">DPA Coverage (30%)</span><span class="metric-value" style="color:var(--danger)">19.5%</span></div>
+        <div class="metric-row"><span class="metric-label">Enforcement (25%)</span><span class="metric-value" style="color:var(--warning)">62%</span></div>
+        <div class="metric-row"><span class="metric-label">Consent (20%)</span><span class="metric-value" style="color:var(--warning)">89%</span></div>
+        <div class="metric-row"><span class="metric-label">Incidents (15%)</span><span class="metric-value" style="color:var(--success)">100%</span></div>
+        <div class="metric-row"><span class="metric-label">Audit (10%)</span><span class="metric-value" style="color:var(--success)">100%</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px">Top 5 Gaps to Close</h3>
+      <div class="action-list">
+        <div class="action-item" onclick="navigate('/authorize/agreements')"><div class="action-icon" style="background:var(--danger-bg);color:var(--danger)">1</div><div class="action-text"><div class="action-title">DPA coverage at 19.5%</div><div class="action-desc">644 vendors have no DPA. +20 points if reaching 50%.</div></div></div>
+        <div class="action-item" onclick="navigate('/enforce/overview')"><div class="action-icon" style="background:var(--warning-bg);color:var(--warning)">2</div><div class="action-text"><div class="action-title">131 DPA-ready vendors not enforced</div><div class="action-desc">Deploy Gateway enforcement. +8 points.</div></div></div>
+        <div class="action-item" onclick="navigate('/authorize/consent')"><div class="action-icon" style="background:var(--warning-bg);color:var(--warning)">3</div><div class="action-text"><div class="action-title">4,950 consent forms pending</div><div class="action-desc">Send parent notifications. +3 points at 95%.</div></div></div>
+        <div class="action-item"><div class="action-icon" style="background:rgba(77,77,230,0.1);color:var(--royal-blue)">4</div><div class="action-text"><div class="action-title">DNS discovery not connected</div><div class="action-desc">Increases monitoring coverage to 95%.</div></div></div>
+        <div class="action-item"><div class="action-icon" style="background:rgba(77,77,230,0.1);color:var(--royal-blue)">5</div><div class="action-text"><div class="action-title">No state regulatory flags configured</div><div class="action-desc">Set CO Privacy Act, CalOPPA flags.</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs" id="compliance-tabs">
+    <button class="tab active" onclick="switchTab('compliance','regulatory')">Regulatory Status</button>
+    <button class="tab" onclick="switchTab('compliance','reports')">Board Reports</button>
+  </div>
+  <div class="tab-panel active" id="compliance-regulatory">
+    <table class="data-table">
+      <thead><tr><th>Regulation</th><th>Scope</th><th>Status</th><th>Last Verified</th><th>Action Needed</th></tr></thead>
+      <tbody>
+        <tr><td><strong>FERPA</strong></td><td>Federal</td><td><span class="badge badge-green">Compliant</span></td><td>2026-03-22</td><td>None — audit trail active, access controls enforced</td></tr>
+        <tr><td><strong>COPPA</strong></td><td>Federal (under 13)</td><td><span class="badge badge-yellow">89% Consent</span></td><td>2026-03-22</td><td>4,950 pending consent forms</td></tr>
+        <tr><td><strong>CO SB 22-093</strong></td><td>State (Colorado)</td><td><span class="badge badge-green">Compliant</span></td><td>2026-03-15</td><td>Annual review due June 2026</td></tr>
+        <tr><td><strong>CIPA</strong></td><td>Federal</td><td><span class="badge badge-green">Compliant</span></td><td>2026-03-01</td><td>Web filter active</td></tr>
+        <tr><td><strong>District Policy 4.7</strong></td><td>Local</td><td><span class="badge badge-green">Compliant</span></td><td>2026-03-10</td><td>None</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tab-panel" id="compliance-reports">
+    <div class="card" style="padding:24px;text-align:center">
+      <h3 style="margin-bottom:8px">Generate Board Compliance Report</h3>
+      <p style="color:var(--rhino);margin-bottom:16px">One-click PDF with executive summary, vendor matrix, compliance trends, risk analysis, and recommendations.</p>
+      <button class="btn btn-primary" onclick="showToast('Generating board report PDF... Ready for download.')">Generate Board Report (PDF)</button>
+      <div style="margin-top:16px">
+        <h4 style="margin-bottom:8px">Previous Reports</h4>
+        <table class="data-table" style="max-width:500px;margin:0 auto">
+          <tbody>
+            <tr><td>Q1 2026 Board Report</td><td>2026-03-01</td><td><button class="btn btn-sm btn-ghost">Download</button></td></tr>
+            <tr><td>Q4 2025 Board Report</td><td>2025-12-15</td><td><button class="btn btn-sm btn-ghost">Download</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PROVE > AUDIT TRAIL ======================== -->
+<div class="page" id="page-prove-audit">
+  <div class="page-header">
+    <h1>Audit Trail</h1>
+    <p>FERPA-compliant, tamper-proof audit log</p>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <div style="display:flex;gap:12px;align-items:center">
+      <span class="badge badge-green" style="padding:6px 12px">Integrity Verified — 0 gaps in hash chain</span>
+      <span style="font-size:0.8125rem;color:var(--rhino)">Retaining 365 days &middot; Oldest: 2025-03-22</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-sm btn-secondary" onclick="showToast('Exporting audit log as CSV...')">Export CSV</button>
+      <button class="btn btn-sm btn-secondary">Export PDF</button>
+      <button class="btn btn-sm btn-secondary">SIEM Export</button>
+    </div>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Resource</th><th>Details</th><th>School</th></tr></thead>
+    <tbody>
+      <tr><td>2026-03-22 10:42</td><td>System</td><td><span class="badge badge-green">Tokenized</span></td><td>BrightPath sync</td><td>1,247 records, 8 fields tokenized</td><td>All</td></tr>
+      <tr><td>2026-03-22 10:38</td><td>Jane Smith</td><td><span class="badge badge-blue">Reviewed</span></td><td>Vendor policy</td><td>Updated Duolingo enforcement mode</td><td>All</td></tr>
+      <tr><td>2026-03-22 09:15</td><td>System</td><td><span class="badge badge-green">Synced</span></td><td>Google Workspace</td><td>8,420 records, 5 fields tokenized</td><td>All</td></tr>
+      <tr><td>2026-03-22 08:30</td><td>Jane Smith</td><td><span class="badge badge-blue">Approved</span></td><td>App request</td><td>Khan Academy approved for Mr. Garcia</td><td>Monroe ES</td></tr>
+      <tr><td>2026-03-21 16:45</td><td>System</td><td><span class="badge badge-yellow">Alert</span></td><td>DPA expiration</td><td>Canvas DPA expires in 28 days</td><td>All</td></tr>
+      <tr><td>2026-03-21 14:20</td><td>John Garcia</td><td><span class="badge badge-gray">Requested</span></td><td>App request</td><td>Khan Academy for Grade 5 Math</td><td>Monroe ES</td></tr>
+      <tr><td>2026-03-21 11:00</td><td>System</td><td><span class="badge badge-green">Received</span></td><td>Compliance report</td><td>BrightPath shared compliance report</td><td>All</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ======================== PROVE > INCIDENTS ======================== -->
+<div class="page" id="page-prove-incidents">
+  <div class="page-header">
+    <h1>Incidents</h1>
+    <p>Data incident response and regulatory notification tracking</p>
+  </div>
+  <div class="tabs" id="incidents-tabs">
+    <button class="tab active" onclick="switchTab('incidents','active')">Active Incidents<span class="tab-count">0</span></button>
+    <button class="tab" onclick="switchTab('incidents','history')">History<span class="tab-count">1</span></button>
+    <button class="tab" onclick="switchTab('incidents','playbook')">Response Playbook</button>
+  </div>
+  <div class="tab-panel active" id="incidents-active">
+    <div class="empty-state card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      <h3>No Active Incidents</h3>
+      <p>Your district has no active data privacy incidents. The response playbook is ready if needed.</p>
+    </div>
+  </div>
+  <div class="tab-panel" id="incidents-history">
+    <div class="card" style="padding:16px;border-left:4px solid var(--success)">
+      <div style="display:flex;justify-content:space-between;align-items:start">
+        <div>
+          <span class="badge badge-green" style="margin-bottom:8px">Resolved</span>
+          <h4>Minor Data Exposure — Edmodo</h4>
+          <p style="font-size:0.875rem;color:var(--rhino)">Type: Unauthorized Access &middot; Severity: Medium &middot; Affected: 234 students</p>
+          <p style="font-size:0.8125rem;color:var(--rhino);margin-top:4px">Reported: 2025-11-15 &middot; Resolved: 2025-11-18 (3 days) &middot; All notifications sent within SLA</p>
+        </div>
+        <button class="btn btn-sm btn-ghost">View Details</button>
+      </div>
+    </div>
+  </div>
+  <div class="tab-panel" id="incidents-playbook">
+    <div class="card" style="padding:24px">
+      <h3 style="margin-bottom:16px">Incident Response Checklist</h3>
+      <p style="font-size:0.875rem;color:var(--rhino);margin-bottom:16px">When an incident is reported, this guided checklist activates automatically:</p>
+      <ul class="checklist">
+        <li><span class="check-icon check-pending"></span> <strong>Assess scope</strong> — Review incident details, identify affected data types</li>
+        <li><span class="check-icon check-pending"></span> <strong>Identify affected students</strong> — Generate student list from Gateway records</li>
+        <li><span class="check-icon check-pending"></span> <strong>Draft parent notification</strong> — Use pre-built template, auto-fill incident details</li>
+        <li><span class="check-icon check-pending"></span> <strong>Notify state AG</strong> — Submit within regulatory deadline (varies by state)</li>
+        <li><span class="check-icon check-pending"></span> <strong>Send parent notifications</strong> — Email/portal notification within SLA</li>
+        <li><span class="check-icon check-pending"></span> <strong>Document remediation</strong> — Log all actions taken</li>
+        <li><span class="check-icon check-pending"></span> <strong>Update board</strong> — Generate incident report for board communication</li>
+        <li><span class="check-icon check-pending"></span> <strong>Post-incident review</strong> — Lessons learned, policy updates</li>
+      </ul>
+      <div style="margin-top:16px;display:flex;gap:12px">
+        <button class="btn btn-secondary" onclick="showToast('Opening parent notification template...')">Parent Notification Template</button>
+        <button class="btn btn-secondary">Board Memo Template</button>
+        <button class="btn btn-secondary">AG Notification Template</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== SETTINGS > DISTRICT ======================== -->
+<div class="page" id="page-settings-district">
+  <div class="page-header">
+    <h1>District Configuration</h1>
+    <p>Greenfield Unified School District</p>
+  </div>
+  <div class="card">
+    <div class="grid-2">
+      <div>
+        <div class="metric-row"><span class="metric-label">District Name</span><span class="metric-value">Greenfield Unified School District</span></div>
+        <div class="metric-row"><span class="metric-label">NCES ID</span><span class="metric-value">0812345</span></div>
+        <div class="metric-row"><span class="metric-label">State</span><span class="metric-value">Colorado</span></div>
+        <div class="metric-row"><span class="metric-label">Timezone</span><span class="metric-value">America/Denver (MST)</span></div>
+      </div>
+      <div>
+        <div class="metric-row"><span class="metric-label">Contact</span><span class="metric-value">privacy@greenfieldusd.org</span></div>
+        <div class="metric-row"><span class="metric-label">Fiscal Year</span><span class="metric-value">July 1</span></div>
+        <div class="metric-row"><span class="metric-label">Students</span><span class="metric-value">45,200</span></div>
+        <div class="metric-row"><span class="metric-label">Staff</span><span class="metric-value">4,800</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== SETTINGS > SCHOOLS ======================== -->
+<div class="page" id="page-settings-schools">
+  <div class="page-header">
+    <h1>Schools</h1>
+    <p>12 schools across Greenfield Unified School District</p>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>School</th><th>Type</th><th>Students</th><th>DPA Coverage</th><th>Enforcement</th><th>Consent</th><th>Posture</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Lincoln High School</strong></td><td><span class="badge badge-gray">HS</span></td><td>2,400</td><td><span class="badge badge-yellow">45%</span></td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-gray">N/A</span></td><td><span class="badge badge-yellow">Med</span></td></tr>
+      <tr><td><strong>Washington High School</strong></td><td><span class="badge badge-gray">HS</span></td><td>2,100</td><td><span class="badge badge-yellow">52%</span></td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-gray">N/A</span></td><td><span class="badge badge-yellow">Med</span></td></tr>
+      <tr><td><strong>Jefferson Middle School</strong></td><td><span class="badge badge-blue">MS</span></td><td>1,800</td><td><span class="badge badge-green">68%</span></td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-gray">N/A</span></td><td><span class="badge badge-green">Good</span></td></tr>
+      <tr><td><strong>Adams Middle School</strong></td><td><span class="badge badge-blue">MS</span></td><td>1,600</td><td><span class="badge badge-green">61%</span></td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-gray">N/A</span></td><td><span class="badge badge-green">Good</span></td></tr>
+      <tr><td><strong>Monroe Elementary</strong></td><td><span class="badge badge-green">ES</span></td><td>800</td><td><span class="badge badge-green">72%</span></td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-yellow">89%</span></td><td><span class="badge badge-yellow">Med</span></td></tr>
+      <tr><td><strong>Hamilton Elementary</strong></td><td><span class="badge badge-green">ES</span></td><td>750</td><td><span class="badge badge-green">75%</span></td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-green">94%</span></td><td><span class="badge badge-green">Good</span></td></tr>
+      <tr><td><strong>Franklin Elementary</strong></td><td><span class="badge badge-green">ES</span></td><td>680</td><td><span class="badge badge-green">70%</span></td><td><span class="badge badge-green">Active</span></td><td><span class="badge badge-green">96%</span></td><td><span class="badge badge-green">Good</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ======================== SETTINGS > USERS ======================== -->
+<div class="page" id="page-settings-users">
+  <div class="page-header">
+    <h1>Users & Roles</h1>
+    <p>Manage district users and role assignments</p>
+  </div>
+  <div style="margin-bottom:16px"><button class="btn btn-primary" onclick="showToast('Invite User modal opened')">Invite User</button></div>
+  <table class="data-table">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Schools</th><th>Last Active</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Jane Smith</strong></td><td>jsmith@greenfieldusd.org</td><td><span class="badge badge-blue">District Admin</span></td><td>All Schools</td><td>2 min ago</td><td><span class="badge badge-green">Active</span></td></tr>
+      <tr><td><strong>Maria Chen</strong></td><td>mchen@greenfieldusd.org</td><td><span class="badge badge-blue">IT Admin</span></td><td>All Schools</td><td>1 hour ago</td><td><span class="badge badge-green">Active</span></td></tr>
+      <tr><td><strong>John Garcia</strong></td><td>jgarcia@greenfieldusd.org</td><td><span class="badge badge-gray">Teacher</span></td><td>Monroe ES</td><td>3 hours ago</td><td><span class="badge badge-green">Active</span></td></tr>
+      <tr><td><strong>Lisa Park</strong></td><td>lpark@greenfieldusd.org</td><td><span class="badge badge-gray">Teacher</span></td><td>Lincoln HS</td><td>Yesterday</td><td><span class="badge badge-green">Active</span></td></tr>
+      <tr><td><strong>Robert Kim</strong></td><td>rkim@greenfieldusd.org</td><td><span class="badge badge-yellow">School IT Lead</span></td><td>Lincoln HS, Washington HS</td><td>Today</td><td><span class="badge badge-green">Active</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ======================== SETTINGS > DATA CONNECTIONS ======================== -->
+<div class="page" id="page-settings-connections">
+  <div class="page-header">
+    <h1>Data Connections</h1>
+    <p>SIS, SSO, and vendor integration status</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="margin-bottom:12px">Identity & Access</h3>
+      <div class="metric-row"><span class="metric-label">Azure AD (SSO)</span><span class="metric-value"><span class="badge badge-green">Connected</span></span></div>
+      <div class="metric-row"><span class="metric-label">Google Workspace</span><span class="metric-value"><span class="badge badge-green">Connected</span></span></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px">Student Information</h3>
+      <div class="metric-row"><span class="metric-label">PowerSchool (OneRoster)</span><span class="metric-value"><span class="badge badge-green">Connected</span></span></div>
+      <div class="metric-row"><span class="metric-label">Ed-Fi ODS</span><span class="metric-value"><span class="badge badge-gray">Not Connected</span></span></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px">Discovery Sources</h3>
+      <div class="metric-row"><span class="metric-label">Chromebook Extension</span><span class="metric-value"><span class="badge badge-green">Connected</span></span></div>
+      <div class="metric-row"><span class="metric-label">DNS Discovery</span><span class="metric-value"><span class="badge badge-red">Not Connected</span></span></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px">Privacy Gateway</h3>
+      <div class="metric-row"><span class="metric-label">Gateway Instance</span><span class="metric-value"><span class="badge badge-green">Operational</span></span></div>
+      <div class="metric-row"><span class="metric-label">gRPC Channel</span><span class="metric-value"><span class="badge badge-green">Connected</span></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== SETTINGS > NOTIFICATIONS ======================== -->
+<div class="page" id="page-settings-notifications">
+  <div class="page-header">
+    <h1>Notification Rules</h1>
+    <p>Configure alerts, escalation paths, and delivery preferences</p>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <h3 style="margin-bottom:16px">Alert Rules</h3>
+    <table class="data-table">
+      <thead><tr><th>Trigger</th><th>Threshold</th><th>Delivery</th><th>Escalation</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Data Breach / Incident</strong></td><td>Any severity</td><td>Email + SMS + In-app</td><td>Immediate &rarr; Superintendent (1hr)</td><td><div class="toggle on" onclick="this.classList.toggle('on')"></div></td></tr>
+        <tr><td><strong>DPA Expiring</strong></td><td>30 days before</td><td>Email + In-app</td><td>Weekly digest</td><td><div class="toggle on" onclick="this.classList.toggle('on')"></div></td></tr>
+        <tr><td><strong>New Shadow IT Discovered</strong></td><td>HIGH risk only</td><td>Email + In-app</td><td>Daily digest (non-critical)</td><td><div class="toggle on" onclick="this.classList.toggle('on')"></div></td></tr>
+        <tr><td><strong>Consent Below Threshold</strong></td><td>&lt; 90%</td><td>Email</td><td>Weekly</td><td><div class="toggle on" onclick="this.classList.toggle('on')"></div></td></tr>
+        <tr><td><strong>Gateway Error Rate</strong></td><td>&gt; 1%</td><td>Email + SMS</td><td>IT Admin (immediate) &rarr; CTO (30min)</td><td><div class="toggle on" onclick="this.classList.toggle('on')"></div></td></tr>
+        <tr><td><strong>Vendor Claimed Profile</strong></td><td>Any</td><td>In-app</td><td>None</td><td><div class="toggle" onclick="this.classList.toggle('on')"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:12px">Escalation Contacts</h3>
+    <table class="data-table">
+      <thead><tr><th>Level</th><th>Contact</th><th>Channel</th><th>Activates After</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-blue">L1</span></td><td>Jane Smith (District Admin)</td><td>Email + In-app</td><td>Immediately</td></tr>
+        <tr><td><span class="badge badge-yellow">L2</span></td><td>Maria Chen (IT Admin)</td><td>Email + SMS</td><td>4 hours unacknowledged</td></tr>
+        <tr><td><span class="badge badge-red">L3</span></td><td>Dr. Williams (Superintendent)</td><td>Phone call</td><td>24 hours unresolved</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ======================== TEACHER HUB ======================== -->
+<div class="page" id="page-teacher-hub">
+  <div class="page-header">
+    <h1>Teacher Hub</h1>
+    <p>Approved apps for your classroom</p>
+  </div>
+  <div class="search-box" style="margin-bottom:20px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" placeholder="Search approved apps...">
+  </div>
+  <div class="grid-3">
+    <div class="card card-hover card-sm" style="cursor:pointer">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="vendor-icon" style="background:#4285F4;width:32px;height:32px;font-size:0.75rem">G</div>
+        <div><strong>Google Classroom</strong><div style="font-size:0.75rem;color:var(--rhino)">Google</div></div>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:8px"><span class="badge badge-gray">LMS</span><span class="badge badge-green" title="Active DPA + Gateway enforced">Compliant</span></div>
+      <button class="btn btn-sm btn-primary" style="width:100%">Launch</button>
+    </div>
+    <div class="card card-hover card-sm" style="cursor:pointer">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="vendor-icon" style="background:var(--christine);width:32px;height:32px;font-size:0.75rem">C</div>
+        <div><strong>Canvas</strong><div style="font-size:0.75rem;color:var(--rhino)">Instructure</div></div>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:8px"><span class="badge badge-gray">LMS</span><span class="badge badge-green">Compliant</span></div>
+      <button class="btn btn-sm btn-primary" style="width:100%">Launch</button>
+    </div>
+    <div class="card card-hover card-sm" style="cursor:pointer">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="vendor-icon" style="background:#2D8CFF;width:32px;height:32px;font-size:0.75rem">Z</div>
+        <div><strong>Zoom</strong><div style="font-size:0.75rem;color:var(--rhino)">Zoom</div></div>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:8px"><span class="badge badge-gray">Communication</span><span class="badge badge-yellow">DPA Only</span></div>
+      <button class="btn btn-sm btn-primary" style="width:100%">Launch</button>
+    </div>
+    <div class="card card-hover card-sm" style="cursor:pointer">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="vendor-icon" style="background:#58CC02;width:32px;height:32px;font-size:0.75rem">D</div>
+        <div><strong>Duolingo</strong><div style="font-size:0.75rem;color:var(--rhino)">Duolingo</div></div>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:8px"><span class="badge badge-gray">Languages</span><span class="badge badge-green">Compliant</span></div>
+      <button class="btn btn-sm btn-primary" style="width:100%">Launch</button>
+    </div>
+    <div class="card card-hover card-sm" style="cursor:pointer">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="vendor-icon" style="background:#14BF96;width:32px;height:32px;font-size:0.75rem">K</div>
+        <div><strong>Khan Academy</strong><div style="font-size:0.75rem;color:var(--rhino)">Khan Academy</div></div>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:8px"><span class="badge badge-gray">Math</span><span class="badge badge-yellow">DPA Only</span></div>
+      <button class="btn btn-sm btn-primary" style="width:100%">Launch</button>
+    </div>
+    <div class="card card-hover card-sm" style="cursor:pointer">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="vendor-icon" style="background:#4C97FF;width:32px;height:32px;font-size:0.75rem">S</div>
+        <div><strong>Scratch</strong><div style="font-size:0.75rem;color:var(--rhino)">MIT Media Lab</div></div>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:8px"><span class="badge badge-gray">Coding</span><span class="badge badge-yellow">DPA Only</span></div>
+      <button class="btn btn-sm btn-primary" style="width:100%">Launch</button>
+    </div>
+  </div>
+  <div style="margin-top:20px;text-align:center">
+    <button class="btn btn-primary" onclick="showToast('Request a New App form opened')">Request New App</button>
+    <button class="btn btn-secondary" style="margin-left:8px" onclick="showToast('Reporting privacy concern...')">Report Privacy Concern</button>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+// Route map
+const routes = {
+  '/command-center': 'page-command-center',
+  '/discover/registry': 'page-discover-registry',
+  '/discover/apps': 'page-discover-apps',
+  '/discover/shadow': 'page-discover-shadow',
+  '/authorize/agreements': 'page-authorize-agreements',
+  '/authorize/consent': 'page-authorize-consent',
+  '/authorize/portfolio': 'page-authorize-portfolio',
+  '/enforce/overview': 'page-enforce-overview',
+  '/enforce/gateway': 'page-enforce-gateway',
+  '/enforce/sync': 'page-enforce-sync',
+  '/prove/dashboard': 'page-prove-dashboard',
+  '/prove/audit': 'page-prove-audit',
+  '/prove/incidents': 'page-prove-incidents',
+  '/settings/district': 'page-settings-district',
+  '/settings/schools': 'page-settings-schools',
+  '/settings/users': 'page-settings-users',
+  '/settings/connections': 'page-settings-connections',
+  '/settings/notifications': 'page-settings-notifications',
+  '/teacher-hub': 'page-teacher-hub',
+};
+
+function navigate(route) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  // Show target page
+  const pageId = routes[route];
+  if (pageId) {
+    const page = document.getElementById(pageId);
+    if (page) {
+      page.classList.add('active');
+      // Focus h1 for accessibility
+      const h1 = page.querySelector('h1');
+      if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus(); }
+    }
+  }
+  // Update nav active state
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.getAttribute('data-route') === route);
+  });
+  // Close mobile sidebar
+  document.querySelector('.sidebar')?.classList.remove('open');
+  // Scroll to top
+  window.scrollTo(0, 0);
+}
+
+// Tab switching
+function switchTab(group, tabId) {
+  const container = document.getElementById(`${group}-tabs`) || document.querySelector(`#${group}-tabs`);
+  // Find tabs container by looking for all tabs with the group prefix
+  const panels = document.querySelectorAll(`[id^="${group}-"]`);
+  const tabBtns = container ? container.querySelectorAll('.tab') : [];
+
+  panels.forEach(p => {
+    if (p.classList.contains('tab') || p.id === `${group}-tabs`) return;
+    p.classList.toggle('active', p.id === `${group}-${tabId}`);
+  });
+
+  tabBtns.forEach((btn, i) => {
+    const panelIds = Array.from(panels).filter(p => !p.classList.contains('tab') && p.id !== `${group}-tabs`).map(p => p.id);
+    btn.classList.toggle('active', panelIds[i] === `${group}-${tabId}`);
+  });
+}
+
+// Toast
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// Registry search filter (simple)
+function filterRegistry(query) {
+  const cards = document.querySelectorAll('#registry-results > .card');
+  const q = query.toLowerCase();
+  cards.forEach(card => {
+    const text = card.textContent.toLowerCase();
+    card.style.display = (!q || text.includes(q)) ? '' : 'none';
+  });
+}
+
+// Keyboard nav
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+  }
+});
+</script>
+</body>
+</html>
